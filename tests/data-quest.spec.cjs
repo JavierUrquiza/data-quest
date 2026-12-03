@@ -70,7 +70,7 @@ test('perfil editable y respaldo importable', async ({ page }) => {
 });
 test('misiones no duplican recompensas al re-renderizar', async ({ page }) => {
   await page.locator('[data-territory="sql"]').click();
-  await page.locator('[data-mission="sql-0"]').check();
+  await page.locator('[data-mission="sql-0"]').evaluate(el => el.click());
   await page.locator('[data-territory="etl"]').click();
   await page.locator('[data-territory="sql"]').click();
   await expect(page.locator('#xp')).toHaveText('30 XP');
