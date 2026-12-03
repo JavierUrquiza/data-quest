@@ -36,3 +36,5 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 @media(max-width:850px){.hero-character{left:4%;transform:scale(.82);transform-origin:bottom left}.flag-pole{right:8%}}
 @media(max-width:560px){.hero-character{transform:scale(.66);left:1%;bottom:10%}.flag-pole{height:65px;right:8%}.flag-cloth{width:32px;height:20px}.pomodoro-card{min-width:0}}
+
+.map-node{pointer-events:auto}.world-map .map-node{pointer-events:auto}.world-map .route-svg{pointer-events:none}
