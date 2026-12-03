@@ -24,11 +24,11 @@ test('no aumenta la racha al visitar; solo al estudiar', async ({ page }) => {
   await expect(page.locator('#streak')).toHaveText('0 días');
   await page.locator('[data-territory="sql"]').click();
   await page.locator('[data-mission="sql-0"]').check();
-  await expect(page.locator('#streak')).toHaveText('1 días');
+  await expect(page.locator('#streak')).toHaveText('1 día');
   await expect(page.locator('#xp')).toHaveText('30 XP');
   await page.reload();
   await expect(page.locator('#xp')).toHaveText('30 XP');
-  await expect(page.locator('#streak')).toHaveText('1 días');
+  await expect(page.locator('#streak')).toHaveText('1 día');
 });
 test('Pomodoro inicia, pausa, reinicia y cambia de duración', async ({ page }) => {
   await expect(page.locator('#timerDisplay')).toHaveText('25:00');
@@ -47,7 +47,7 @@ test('registra horas y cursos sin romper el progreso', async ({ page }) => {
   await page.locator('#timeNote').fill('Práctica SQL');
   await page.getByRole('button', { name: 'Registrar sesión' }).click();
   await expect(page.locator('#hours')).toHaveText('1.0 h');
-  await expect(page.locator('#streak')).toHaveText('1 días');
+  await expect(page.locator('#streak')).toHaveText('1 día');
   await page.locator('#courseName').fill('SQL avanzado');
   await page.locator('#courseProvider').fill('Platzi');
   await page.getByRole('button', { name: 'Añadir curso' }).click();
