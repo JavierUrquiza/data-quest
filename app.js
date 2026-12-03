@@ -51,6 +51,6 @@ function beep(sequence=[660,880]){if(!document.getElementById('soundEnabled').ch
 function stopTimer(){clearInterval(timerInterval);timerInterval=null;timerRunning=false;paintTimer()}
 function tick(){timerRemaining=Math.max(0,timerRemaining-1);paintTimer();if(timerRemaining===0){stopTimer();beep([784,988,1175]);toast('¡Tiempo terminado! Tómate un descanso.');timerMode.textContent='COMPLETADO'}}
 timerStart.addEventListener('click',()=>{if(timerRunning){stopTimer();return}if(timerRemaining===0)timerRemaining=timerSeconds;timerRunning=true;beep([520]);timerMode.textContent='EN MARCHA';paintTimer();timerInterval=setInterval(tick,1000)});
-document.getElementById('timerReset').addEventListener('click',()=>{stopTimer();timerRemaining=timerSeconds;timerMode.textContent=activeMinutes===25?'ENFOQUE':activeMinutes===5?'DESCANSO':'PAUSA LARGA';paintTimer()});
+document.getElementById('timerReset').addEventListener('click',()=>{stopTimer();beep([440]);timerRemaining=timerSeconds;timerMode.textContent=activeMinutes===25?'ENFOQUE':activeMinutes===5?'DESCANSO':'PAUSA LARGA';paintTimer()});
 document.querySelectorAll('[data-minutes]').forEach(b=>b.addEventListener('click',()=>{stopTimer();activeMinutes=Number(b.dataset.minutes);timerSeconds=activeMinutes*60;timerRemaining=timerSeconds;document.querySelectorAll('[data-minutes]').forEach(x=>x.classList.toggle('active',x===b));timerMode.textContent=activeMinutes===25?'ENFOQUE':activeMinutes===5?'DESCANSO':'PAUSA LARGA';paintTimer()}));
 paintTimer();render();
