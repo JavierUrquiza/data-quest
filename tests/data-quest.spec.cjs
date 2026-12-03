@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('http://127.0.0.1:4173');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await page.addStyleTag({ content: `*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }` });
 });
 test('carga la interfaz, el mapa ilustrado y las cuatro regiones', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Mapa de la Ruta' })).toBeVisible();
