@@ -24,7 +24,7 @@ test('no aumenta la racha al visitar; solo al estudiar', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#streak')).toHaveText('0 días');
   await page.locator('[data-territory="sql"]').click();
-  await page.locator('[data-mission="sql-0"]').check();
+  await page.locator('[data-mission="sql-0"]').evaluate(el => el.click());
   await expect(page.locator('#streak')).toHaveText('1 día');
   await expect(page.locator('#xp')).toHaveText('30 XP');
   await page.reload();
