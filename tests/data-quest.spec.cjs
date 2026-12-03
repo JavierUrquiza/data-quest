@@ -75,3 +75,13 @@ test('misiones no duplican recompensas al re-renderizar', async ({ page }) => {
   await expect(page.locator('#xp')).toHaveText('30 XP');
   await expect(page.locator('#coins')).toHaveText('2');
 });
+
+test('migra el progreso antiguo sin premiar visitas pasadas', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('dataQuestSaveV1', JSON.stringify({
+    completed: [], hours: 0, timeLog: [], courses: [{ name: 'Curso previo', provider: 'Platzi', status: 'En curso' }],
+    xp: 0, coins: 0, lastVisit: new Date().toDateString(), streak: 7
+  })));
+  await page.reload();
+  await expect(page.locator('#streak')).toHaveText('0 días');
+  await expect(page.locator('#courseList')).toContainText('Curso previo');
+});
