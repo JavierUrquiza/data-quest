@@ -8,7 +8,7 @@ const territories=[
 ];
 const defaults={completed:[],hours:0,timeLog:[],courses:[],xp:0,coins:0,lastStudyDate:null,streak:0,profile:{name:'Explorador Data QA',avatar:'DQ'}};
 function validState(x){return x&&Array.isArray(x.completed)&&Array.isArray(x.courses)&&Array.isArray(x.timeLog)&&Number.isFinite(x.hours)&&Number.isFinite(x.xp)&&Number.isFinite(x.coins)&&Number.isFinite(x.streak)&&x.profile&&typeof x.profile.name==='string'}
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!validState(x))return structuredClone(defaults);const ids=new Set(allMissions().map(m=>m.id));x.completed=x.completed.filter(id=>ids.has(id));return {...structuredClone(defaults),...x,profile:{...defaults.profile,...x.profile}}}catch{return structuredClone(defaults)}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!validState(x))return structuredClone(defaults);if(!Object.prototype.hasOwnProperty.call(x,'lastStudyDate')){x.lastStudyDate=null;x.streak=0}const ids=new Set(allMissions().map(m=>m.id));x.completed=x.completed.filter(id=>ids.has(id));return {...structuredClone(defaults),...x,profile:{...defaults.profile,...x.profile}}}catch{return structuredClone(defaults)}}
 let state=load();
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400)}
