@@ -38,3 +38,16 @@
 @media(max-width:560px){.hero-character{transform:scale(.66);left:1%;bottom:10%}.flag-pole{height:65px;right:8%}.flag-cloth{width:32px;height:20px}.pomodoro-card{min-width:0}}
 
 .map-node{pointer-events:auto}.world-map .map-node{pointer-events:auto}.world-map .route-svg{pointer-events:none}
+
+/* Escenario ilustrado: sustituye las montañas geométricas por arte vectorial en capas. */
+.world-map{background:#172e49 url('./assets/rpg-world-scene.svg') center 58%/cover no-repeat;isolation:isolate}
+.world-map>.sky-glow,.world-map>.stars,.world-map>.moon,.world-map>.mountain,.world-map>.pine-line,.world-map>.mist,.world-map>.distant-mountains,.world-map>.forest,.world-map>.map-lake{display:none}
+.world-map>.cloud{opacity:.42;mix-blend-mode:screen}
+.world-map>.route-svg{opacity:.86;filter:drop-shadow(0 0 8px #43e4d7)}
+.world-map>.hero-character{left:8%;bottom:13%;transform:scale(1.08);transform-origin:bottom center}
+.world-map>.flag-pole{right:12%;top:10%;height:108px}
+.world-map>.map-node{backdrop-filter:blur(8px);background:linear-gradient(135deg,#071c31eF,#111b3be8);box-shadow:0 10px 28px #030b1b80,0 0 18px #42e6d044}
+.world-map>.n3,.world-map>.n4{box-shadow:0 10px 28px #030b1b80,0 0 22px #a875ff66}
+.world-map:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#08182b55,transparent 28%,transparent 76%,#08182b44),linear-gradient(0deg,#071c2b55,transparent 38%)}
+.world-map>.route-svg,.world-map>.hero-character,.world-map>.flag-pole,.world-map>.map-node,.world-map>.summit,.world-map>.campfire,.world-map>.map-caption{z-index:2}
+@media(max-width:560px){.world-map{background-position:54% center}.world-map>.hero-character{left:1%;bottom:10%;transform:scale(.72);transform-origin:bottom left}.world-map>.flag-pole{right:8%;height:75px}}
