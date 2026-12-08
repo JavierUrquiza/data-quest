@@ -1,41 +1,330 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07152d"><meta name="description" content="DATA QUEST: tu aventura para convertirte en Data QA Engineer"><title>DATA QUEST — The Data QA Journey</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071126">
+  <meta name="description" content="DATA QUEST: tu aventura para convertirte en Data QA Engineer">
+  <title>DATA QUEST — The Data QA Journey</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
 <body>
 <div class="app-shell">
-<aside class="sidebar">
- <a class="brand" href="#inicio"><span class="brand-symbol">⌁</span><span><b>DATA QUEST</b><small>THE DATA QA JOURNEY</small></span></a>
- <nav><a class="nav active" href="#inicio"><i>⌂</i>Base de Operaciones</a><a class="nav" href="#mapa"><i>◈</i>Mapa de la Ruta</a><a class="nav" href="#misiones"><i>⚔</i>Misiones</a><a class="nav" href="#entrenamiento"><i>▤</i>Entrenamiento (Cursos)</a><a class="nav" href="#proyecto"><i>⬡</i>Proyecto Principal</a><a class="nav" href="#herramientas"><i>⚒</i>Inventario (Herramientas)</a><a class="nav" href="#logros"><i>♜</i>Logros e Insignias</a><a class="nav" href="#linkedin"><i>in</i>LinkedIn</a></nav>
- <div class="sidebar-bottom"><div class="mini-profile"><div class="avatar" id="profileAvatar">DQ</div><div><b id="profileName">Explorador Data QA</b><small>Tu viaje comienza aquí</small></div></div><button id="editProfile" class="backup secondary-btn">✎ &nbsp; Editar perfil</button><button id="backupBtn" class="backup">⇧ &nbsp; Exportar respaldo</button><button id="importBtn" class="backup secondary-btn">⇩ &nbsp; Importar respaldo</button></div>
-</aside>
-<main class="main" id="inicio">
- <header class="welcome"><div><div class="eyebrow">CAMPAÑA PRINCIPAL · TEMPORADA 01</div><h1>¡Bienvenido a tu aventura!</h1><p>Tu misión: especializarte como <b>Data QA Engineer</b> en ETL Testing.</p></div><div class="player-stats"><div class="level-badge"><span>✧</span><small>NIVEL <b id="level">1</b><br>Data QA Trainee</small></div><div class="stat-pill"><span>⭐</span><b id="xp">0 XP</b></div><div class="stat-pill"><span>🪙</span><b id="coins">0</b></div><button id="settingsBtn" class="settings" title="Editar perfil">⚙</button></div></header>
- <div class="dashboard-grid">
-  <section class="map-panel" id="mapa">
-   <div class="map-heading"><div><span class="eyebrow">EL MUNDO DE LOS DATOS</span><h2>Mapa de la Ruta</h2><p>Avanza por los territorios y conquista cada desafío.</p></div><span class="map-legend"><i class="legend-dot done-dot"></i> Completada <i class="legend-dot active-dot"></i> Disponible <i class="legend-dot lock-dot"></i> Por explorar</span></div>
-   <div class="world-map" aria-label="Mapa ilustrado de los cuatro territorios">
-    <div class="sky-glow"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="cloud cloud-c"></div><div class="mountain mountain-back"></div><div class="mountain mountain-mid"></div><div class="mountain mountain-front"></div><div class="pine-line"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><div class="flag-pole"><span class="flag-cloth"></span></div>
-    <div class="hero-character" aria-label="Explorador con mochila"><span class="hero-shadow"></span><span class="hero-cape"></span><span class="hero-body"></span><span class="hero-pack"></span><span class="hero-head"></span><span class="hero-leg leg-a"></span><span class="hero-leg leg-b"></span></div>
-    <div class="stars"></div><div class="moon"></div><div class="distant-mountains"></div><div class="forest"></div><div class="map-lake"></div>
-    <svg class="route-svg" viewBox="0 0 900 430" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="routeGlow"><stop stop-color="#21e6b4"/><stop offset=".55" stop-color="#43d8ec"/><stop offset="1" stop-color="#bd68ff"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M85 355 C150 340 145 285 230 300 S330 355 385 285 S495 270 545 205 S660 185 700 130 S790 120 825 65" fill="none" stroke="#172e50" stroke-width="12" stroke-linecap="round"/><path d="M85 355 C150 340 145 285 230 300 S330 355 385 285 S495 270 545 205 S660 185 700 130 S790 120 825 65" fill="none" stroke="url(#routeGlow)" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)"/></svg>
-    <div class="traveler">🎒</div><div class="campfire">🔥<small>CAMPAMENTO</small></div><div class="map-node n1" data-territory="sql"><span class="node-icon">✓</span><b>01 · BOSQUE SQL</b><small>Fundamentos y consultas</small></div><div class="map-node n2" data-territory="etl"><span class="node-icon">▶</span><b>02 · CAÑÓN ETL</b><small>Transformación y calidad</small></div><div class="map-node n3" data-territory="warehouse"><span class="node-icon">◈</span><b>03 · REINO BIGQUERY</b><small>Data warehouse & pipelines</small></div><div class="map-node n4" data-territory="automation"><span class="node-icon">⚑</span><b>04 · CUMBRES QA</b><small>Python, pruebas y CI/CD</small></div><div class="summit">⚑<small>DESTINO FINAL</small></div>
-    <div class="map-caption">EXPLORA · APRENDE · DEMUESTRA</div>
-   </div>
-   <div class="region-strip" id="regionStrip"></div>
-  </section>
-  <aside class="right-rail">
-   <section class="side-card progress-side"><div class="side-title"><h3>Tu progreso</h3><b id="completion">0%</b></div><div class="progress-track"><span id="progressBar"></span></div><small id="missionsDone">0 de 16 misiones</small><div class="progress-meta"><span>⏱ <b id="hours">0.0 h</b></span><span>Meta: 64 h</span></div></section>
-   <section class="side-card streak-side"><div class="side-title"><h3>🔥 Racha de aprendizaje</h3><b class="streak-number" id="streak">0 días</b></div><div class="week-days" id="weekDays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><small>Una sesión constante construye grandes habilidades.</small></section>
-   <section class="side-card pomodoro-card" id="pomodoro"><div class="side-title"><h3>⏱ Enfoque Pomodoro</h3><span class="pomodoro-mode" id="pomodoroMode">ENFOQUE</span></div><div class="timer-display" id="timerDisplay" role="timer" aria-live="off">25:00</div><div class="timer-presets"><button type="button" data-minutes="25" class="preset active">25 min</button><button type="button" data-minutes="5" class="preset">5 min</button><button type="button" data-minutes="15" class="preset">15 min</button></div><div class="timer-actions"><button type="button" id="timerStart" class="action-btn">Iniciar</button><button type="button" id="timerReset" class="subtle-btn">Reiniciar</button></div><label class="sound-toggle"><input id="soundEnabled" type="checkbox" checked> Sonido al iniciar y terminar</label><small id="timerHint">25 minutos de concentración · 5 de descanso</small></section>
-   <section class="side-card active-missions" id="misiones"><div class="side-title"><h3>Misiones activas</h3><span class="tiny-count" id="activeCount">0</span></div><div id="activeMissionList"></div><a class="text-link" href="#regionStrip">Ver todas las misiones →</a></section>
-   <section class="side-card reward-side" id="logros"><h3>🏆 Próximo logro</h3><div class="reward-row"><span class="reward-icon">🌱</span><div><b>Primeros pasos</b><small>Completa tu primera misión para desbloquearlo.</small></div></div></section>
+  <aside class="sidebar">
+    <a class="brand" href="#inicio">
+      <span class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 44 36" fill="none">
+          <path d="M4 31L16 11L24 23L30 15L40 31H4Z" stroke="#42e6d0" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M16 11V4L23 6.5L16 9" fill="#42e6d0" stroke="#42e6d0" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>
+        <b>DATA QUEST</b>
+        <small>THE DATA QA JOURNEY</small>
+      </span>
+    </a>
+
+    <nav aria-label="Navegación principal">
+      <a class="nav active" href="#inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        Base de Operaciones
+      </a>
+      <a class="nav" href="#mapa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        Mapa de la Ruta
+      </a>
+      <a class="nav" href="#misiones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+        Misiones
+      </a>
+      <a class="nav" href="#entrenamiento">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>
+        Entrenamiento (Cursos)
+      </a>
+      <a class="nav" href="#proyecto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+        Proyecto Principal
+      </a>
+      <a class="nav" href="#herramientas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 0 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.2-2.2 2.2-2.2z"/></svg>
+        Inventario (Herramientas)
+      </a>
+      <a class="nav" href="#logros">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H3v2a3 3 0 0 0 3 3"/><path d="M18 6h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="15" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
+        Logros e Insignias
+      </a>
+      <a class="nav" href="#linkedin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="11" x2="8" y2="16"/><line x1="8" y1="8" x2="8" y2="8.01"/><path d="M12 16v-3a2 2 0 0 1 4 0v3"/></svg>
+        LinkedIn
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="mini-profile">
+        <div class="avatar" id="profileAvatar">DQ</div>
+        <div>
+          <b id="profileName">Explorador Data QA</b>
+          <small>Tu viaje comienza aquí</small>
+        </div>
+      </div>
+      <button id="editProfile" class="backup secondary-btn" type="button">✎ &nbsp; Editar perfil</button>
+      <button id="backupBtn" class="backup" type="button">⇧ &nbsp; Exportar respaldo</button>
+      <button id="importBtn" class="backup secondary-btn" type="button">⇩ &nbsp; Importar respaldo</button>
+    </div>
   </aside>
- </div>
- <section class="lower-grid">
-  <section class="content-card" id="entrenamiento"><div class="section-title"><div><span class="eyebrow">PREPARA TU EQUIPO</span><h2>Entrenamiento y certificados</h2></div><span class="section-emoji">📚</span></div><p>Registra cursos de Platzi, Udemy, Coursera y certificaciones relevantes.</p><form id="courseForm" class="course-form"><input id="courseName" placeholder="Nombre del curso o certificado" required><input id="courseProvider" placeholder="Plataforma"><select id="courseStatus"><option>En curso</option><option>Completado</option><option>Pendiente</option></select><button class="action-btn">Añadir curso +</button></form><div id="courseList" class="entry-list"></div></section>
-  <section class="content-card" id="herramientas"><div class="section-title"><div><span class="eyebrow">TIEMPO DE PRÁCTICA</span><h2>Bitácora de expedición</h2></div><span class="section-emoji">⏳</span></div><p>Registra tus sesiones de estudio y práctica técnica.</p><form id="timeForm" class="time-form"><input id="timeInput" type="number" min=".25" max="12" step=".25" placeholder="Horas" required><input id="timeNote" placeholder="¿Qué practicaste?"><button class="action-btn">Registrar sesión</button></form><div id="timeLog" class="entry-list"></div></section>
- </section>
- <section class="content-card project-card" id="proyecto"><div><span class="eyebrow">BOSS FINAL · PROYECTO DE PORTAFOLIO</span><h2>El Guardián del Pipeline</h2><p>Construye un pipeline demostrable con validaciones de calidad, pruebas automatizadas, reporte de resultados y documentación técnica. Esta será la evidencia central de tu evolución a Data QA Engineer.</p><div class="skill-tags"><span>SQL</span><span>Python</span><span>BigQuery</span><span>ETL</span><span>GitHub Actions</span></div></div><div class="boss-emblem">♜</div></section>
- <section class="content-card linkedin-card" id="linkedin"><div class="section-title"><div><span class="eyebrow">COMPARTE TU EVOLUCIÓN</span><h2>Crónica para LinkedIn</h2></div><button id="postBtn" class="action-btn">Generar borrador</button></div><p>Prepara una publicación sobre tus avances. Nada se publica automáticamente.</p><textarea id="postDraft" rows="4" placeholder="Tu borrador aparecerá aquí..."></textarea><button id="copyPost" class="subtle-btn">Copiar texto</button></section>
- <footer>DATA QUEST <span>Tu progreso se guarda en este navegador · Exporta respaldos periódicamente.</span></footer>
-</main></div>
-<input id="importFile" type="file" accept="application/json" hidden><dialog id="profileDialog" class="profile-dialog"><form method="dialog" id="profileForm"><h3>Perfil de explorador</h3><label>Nombre visible<input id="profileNameInput" maxlength="32" required></label><label>Iniciales o avatar<input id="profileAvatarInput" maxlength="3"></label><div class="dialog-actions"><button value="cancel" class="subtle-btn">Cancelar</button><button id="saveProfile" value="default" class="action-btn">Guardar perfil</button></div></form></dialog><div id="toast" role="status" aria-live="polite"></div><script src="app.js"></script></body></html>
+
+  <main class="main" id="inicio">
+    <header class="welcome">
+      <div class="welcome-copy">
+        <h1>¡Bienvenido a tu aventura!</h1>
+        <p>Tu misión: especializarte como <b>Data QA Engineer</b> en ETL Testing.</p>
+      </div>
+      <div class="player-stats">
+        <div class="level-badge">
+          <span class="shield-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c39bff" stroke-width="2"><path d="M12 2l8 4v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V6l8-4z"/><polygon points="12 7 13.4 10 16.7 10.4 14.3 12.6 14.9 15.8 12 14.2 9.1 15.8 9.7 12.6 7.3 10.4 10.6 10 12 7" fill="#c39bff"/></svg>
+          </span>
+          <small>Nivel <b id="level">1</b><br>Data QA Trainee</small>
+        </div>
+        <div class="stat-pill"><span>⭐</span><b id="xp">0 XP</b></div>
+        <div class="stat-pill"><span>🪙</span><b id="coins">0</b></div>
+        <button id="settingsBtn" class="settings" type="button" title="Editar perfil" aria-label="Editar perfil">⚙</button>
+      </div>
+    </header>
+
+    <div class="mobile-quick-actions">
+      <button type="button" class="subtle-btn" onclick="document.getElementById('backupBtn').click()">⇧ Exportar JSON</button>
+      <button type="button" class="subtle-btn" onclick="document.getElementById('importBtn').click()">⇩ Importar JSON</button>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="map-panel" id="mapa">
+        <div class="map-heading">
+          <div>
+            <span class="eyebrow">EL MUNDO DE LOS DATOS</span>
+            <h2>Mapa de la Ruta</h2>
+          </div>
+          <span class="map-legend">
+            <i class="legend-dot done-dot"></i> Completada
+            <i class="legend-dot active-dot"></i> Disponible
+            <i class="legend-dot lock-dot"></i> Por explorar
+          </span>
+        </div>
+
+        <div class="world-map" aria-label="Mapa ilustrado de los cuatro territorios">
+          <div class="cloud cloud-a" aria-hidden="true"></div>
+          <div class="cloud cloud-b" aria-hidden="true"></div>
+          <div class="cloud cloud-c" aria-hidden="true"></div>
+
+          <div class="flag-pole" aria-hidden="true"><span class="flag-cloth"></span></div>
+          <div class="hero-character" aria-label="Explorador con mochila"></div>
+
+          <svg class="route-svg" viewBox="0 0 1000 480" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="routeGlow" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#22e89c"/>
+                <stop offset="42%" stop-color="#33e6f2"/>
+                <stop offset="78%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#d946ef"/>
+              </linearGradient>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <path d="M 275 446 C 340 442, 375 412, 430 375 C 485 338, 550 326, 622 292 C 690 260, 735 232, 795 162"
+                  fill="none" stroke="#0d2240" stroke-width="11" stroke-linecap="round" opacity="0.65"/>
+            <path d="M 275 446 C 340 442, 375 412, 430 375 C 485 338, 550 326, 622 292 C 690 260, 735 232, 795 162"
+                  fill="none" stroke="url(#routeGlow)" stroke-width="4.5" stroke-linecap="round" filter="url(#glow)"/>
+            <circle cx="318" cy="442" r="7" fill="#34f5b5" filter="url(#glow)"/>
+            <circle cx="435" cy="372" r="7" fill="#3be8f6" filter="url(#glow)"/>
+            <circle cx="602" cy="300" r="6.5" fill="#b967ff" filter="url(#glow)"/>
+            <circle cx="755" cy="208" r="6.5" fill="#d46bff" filter="url(#glow)"/>
+          </svg>
+
+          <button type="button" class="map-node n1" data-territory="sql">
+            <span class="node-icon">✓</span>
+            <b>01 · Bosque SQL</b>
+            <small>Fundamentos (SQL + QA)</small>
+          </button>
+
+          <button type="button" class="map-node n2" data-territory="etl">
+            <span class="node-icon">▶</span>
+            <b>02 · Cañón ETL</b>
+            <small>ETL Testing y Calidad de Datos</small>
+          </button>
+
+          <button type="button" class="map-node n3" data-territory="warehouse">
+            <span class="node-icon">🔒</span>
+            <b>03 · Reino BigQuery</b>
+            <small>GCP y Data Pipelines</small>
+          </button>
+
+          <button type="button" class="map-node n4" data-territory="automation">
+            <span class="node-icon">🔒</span>
+            <b>04 · Cumbres QA</b>
+            <small>Proyecto Final y Perfil Profesional</small>
+          </button>
+        </div>
+
+        <div class="region-strip" id="regionStrip"></div>
+      </section>
+
+      <aside class="right-rail">
+        <section class="side-card progress-side">
+          <div class="side-title">
+            <h3>Tu progreso</h3>
+            <b id="completion">0%</b>
+          </div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+          <small id="missionsDone">0 de 16 misiones</small>
+          <div class="progress-meta">
+            <span>⏱ <b id="hours">0.0 h</b></span>
+            <span>Meta: 64 h</span>
+          </div>
+        </section>
+
+        <section class="side-card streak-side">
+          <div class="side-title">
+            <h3>🔥 Racha de aprendizaje</h3>
+            <b class="streak-number" id="streak">0 días</b>
+          </div>
+          <div class="week-days" id="weekDays">
+            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+          <small>Una sesión constante construye grandes habilidades.</small>
+        </section>
+
+        <section class="side-card active-missions" id="misiones">
+          <div class="side-title">
+            <h3>Misiones activas</h3>
+            <span class="tiny-count" id="activeCount">0</span>
+          </div>
+          <div id="activeMissionList"></div>
+          <a class="text-link" href="#regionStrip">Ver todas las misiones →</a>
+        </section>
+
+        <section class="side-card pomodoro-card" id="pomodoro">
+          <div class="side-title">
+            <h3>⏱ Enfoque Pomodoro</h3>
+            <span class="pomodoro-mode" id="pomodoroMode">ENFOQUE</span>
+          </div>
+          <div class="timer-display" id="timerDisplay" role="timer" aria-live="off">25:00</div>
+          <div class="timer-presets">
+            <button type="button" data-minutes="25" class="preset active">25 min</button>
+            <button type="button" data-minutes="5" class="preset">5 min</button>
+            <button type="button" data-minutes="15" class="preset">15 min</button>
+          </div>
+          <div class="timer-actions">
+            <button type="button" id="timerStart" class="action-btn">Iniciar</button>
+            <button type="button" id="timerReset" class="subtle-btn">Reiniciar</button>
+          </div>
+          <label class="sound-toggle"><input id="soundEnabled" type="checkbox" checked> Sonido al iniciar y terminar</label>
+          <small id="timerHint">25 minutos de concentración · 5 de descanso</small>
+        </section>
+
+        <section class="side-card reward-side" id="logros">
+          <h3>🏆 Próximo logro</h3>
+          <div class="reward-row">
+            <span class="reward-icon">🌱</span>
+            <div>
+              <b>Primeros pasos</b>
+              <small>Completa tu primera misión para desbloquearlo.</small>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="lower-grid">
+      <section class="content-card" id="entrenamiento">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">PREPARA TU EQUIPO</span>
+            <h2>Entrenamiento y certificados</h2>
+          </div>
+          <span class="section-emoji">📚</span>
+        </div>
+        <p>Registra cursos de Platzi, Udemy, Coursera y certificaciones relevantes.</p>
+        <form id="courseForm" class="course-form">
+          <input id="courseName" placeholder="Nombre del curso o certificado" required>
+          <input id="courseProvider" placeholder="Plataforma">
+          <select id="courseStatus">
+            <option>En curso</option>
+            <option>Completado</option>
+            <option>Pendiente</option>
+          </select>
+          <button class="action-btn">Añadir curso +</button>
+        </form>
+        <div id="courseList" class="entry-list"></div>
+      </section>
+
+      <section class="content-card" id="herramientas">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">TIEMPO DE PRÁCTICA</span>
+            <h2>Bitácora de expedición</h2>
+          </div>
+          <span class="section-emoji">⏳</span>
+        </div>
+        <p>Registra tus sesiones de estudio y práctica técnica.</p>
+        <form id="timeForm" class="time-form">
+          <input id="timeInput" type="number" min=".25" max="12" step=".25" placeholder="Horas" required>
+          <input id="timeNote" placeholder="¿Qué practicaste?">
+          <button class="action-btn">Registrar sesión</button>
+        </form>
+        <div id="timeLog" class="entry-list"></div>
+      </section>
+    </section>
+
+    <section class="content-card project-card" id="proyecto">
+      <div>
+        <span class="eyebrow">BOSS FINAL · PROYECTO DE PORTAFOLIO</span>
+        <h2>El Guardián del Pipeline</h2>
+        <p>Construye un pipeline demostrable con validaciones de calidad, pruebas automatizadas, reporte de resultados y documentación técnica. Esta será la evidencia central de tu evolución a Data QA Engineer.</p>
+        <div class="skill-tags">
+          <span>SQL</span><span>Python</span><span>BigQuery</span><span>ETL</span><span>GitHub Actions</span>
+        </div>
+      </div>
+      <div class="boss-emblem" aria-hidden="true">♜</div>
+    </section>
+
+    <section class="content-card linkedin-card" id="linkedin">
+      <div class="section-title">
+        <div>
+          <span class="eyebrow">COMPARTE TU EVOLUCIÓN</span>
+          <h2>Crónica para LinkedIn</h2>
+        </div>
+        <button id="postBtn" class="action-btn" type="button">Generar borrador</button>
+      </div>
+      <p>Prepara una publicación sobre tus avances. Nada se publica automáticamente.</p>
+      <textarea id="postDraft" rows="4" placeholder="Tu borrador aparecerá aquí..."></textarea>
+      <button id="copyPost" class="subtle-btn" type="button">Copiar texto</button>
+    </section>
+
+    <footer>
+      DATA QUEST
+      <span>Tu progreso se guarda en este navegador · Exporta respaldos periódicamente.</span>
+    </footer>
+  </main>
+</div>
+
+<input id="importFile" type="file" accept="application/json" hidden>
+<dialog id="profileDialog" class="profile-dialog">
+  <form method="dialog" id="profileForm">
+    <h3>Perfil de explorador</h3>
+    <label>Nombre visible<input id="profileNameInput" maxlength="32" required></label>
+    <label>Iniciales o avatar<input id="profileAvatarInput" maxlength="3"></label>
+    <div class="dialog-actions">
+      <button value="cancel" class="subtle-btn">Cancelar</button>
+      <button id="saveProfile" value="default" class="action-btn">Guardar perfil</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
