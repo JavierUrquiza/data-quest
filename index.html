@@ -46,8 +46,8 @@
         Proyecto Principal
       </a>
       <a class="nav" href="#herramientas">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 0 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.2-2.2 2.2-2.2z"/></svg>
-        Inventario (Herramientas)
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        Bitácora de Práctica
       </a>
       <a class="nav" href="#logros">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H3v2a3 3 0 0 0 3 3"/><path d="M18 6h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="15" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
@@ -64,12 +64,10 @@
         <div class="avatar" id="profileAvatar">DQ</div>
         <div>
           <b id="profileName">Explorador Data QA</b>
-          <small>Tu viaje comienza aquí</small>
+          <small id="syncBadge">Guardado local activo</small>
         </div>
       </div>
-      <button id="editProfile" class="backup secondary-btn" type="button">✎ &nbsp; Editar perfil</button>
-      <button id="backupBtn" class="backup" type="button">⇧ &nbsp; Exportar respaldo</button>
-      <button id="importBtn" class="backup secondary-btn" type="button">⇩ &nbsp; Importar respaldo</button>
+      <button id="editProfile" class="backup secondary-btn" type="button">⚙ &nbsp; Perfil y GitHub Sync</button>
     </div>
   </aside>
 
@@ -87,15 +85,15 @@
           <small>Nivel <b id="level">1</b><br>Data QA Trainee</small>
         </div>
         <div class="stat-pill"><span>⭐</span><b id="xp">0 XP</b></div>
-        <div class="stat-pill"><span>🪙</span><b id="coins">0</b></div>
-        <button id="settingsBtn" class="settings" type="button" title="Editar perfil" aria-label="Editar perfil">⚙</button>
+        <div class="stat-pill">
+          <span class="coin-svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9.5" fill="#f5c85b" stroke="#b98318" stroke-width="1.5"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fff3c4" stroke-width="1.2"/></svg>
+          </span>
+          <b id="coins">0</b>
+        </div>
+        <button id="settingsBtn" class="settings" type="button" title="Configuración y GitHub Sync" aria-label="Configuración">⚙</button>
       </div>
     </header>
-
-    <div class="mobile-quick-actions">
-      <button type="button" class="subtle-btn" onclick="document.getElementById('backupBtn').click()">⇧ Exportar JSON</button>
-      <button type="button" class="subtle-btn" onclick="document.getElementById('importBtn').click()">⇩ Importar JSON</button>
-    </div>
 
     <div class="dashboard-grid">
       <section class="map-panel" id="mapa">
@@ -107,17 +105,73 @@
           <span class="map-legend">
             <i class="legend-dot done-dot"></i> Completada
             <i class="legend-dot active-dot"></i> Disponible
-            <i class="legend-dot lock-dot"></i> Por explorar
+            <i class="legend-dot lock-dot"></i> Bloqueada
           </span>
         </div>
 
         <div class="world-map" aria-label="Mapa ilustrado de los cuatro territorios">
-          <div class="cloud cloud-a" aria-hidden="true"></div>
-          <div class="cloud cloud-b" aria-hidden="true"></div>
-          <div class="cloud cloud-c" aria-hidden="true"></div>
+          <!-- 3 Nubes ilustradas con movimiento continuo (fieles a la escena original) -->
+          <div class="cloud cloud-a" aria-hidden="true">
+            <svg viewBox="0 0 240 70" fill="none">
+              <defs>
+                <linearGradient id="cloudGradA" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4e467c" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="#272852" stop-opacity="0.72"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 54 C14 40, 32 32, 48 35 C58 18, 92 14, 112 28 C128 18, 160 22, 172 36 C192 34, 218 42, 214 54 Z" fill="url(#cloudGradA)"/>
+            </svg>
+          </div>
 
+          <div class="cloud cloud-b" aria-hidden="true">
+            <svg viewBox="0 0 260 76" fill="none">
+              <defs>
+                <linearGradient id="cloudGradB" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#6c568c" stop-opacity="0.85"/>
+                  <stop offset="65%" stop-color="#d48c6a" stop-opacity="0.82"/>
+                  <stop offset="100%" stop-color="#f6b36b" stop-opacity="0.88"/>
+                </linearGradient>
+              </defs>
+              <path d="M16 60 C12 46, 36 38, 56 42 C72 22, 112 18, 136 34 C156 20, 198 24, 214 42 C234 40, 250 48, 244 60 Z" fill="url(#cloudGradB)"/>
+            </svg>
+          </div>
+
+          <div class="cloud cloud-c" aria-hidden="true">
+            <svg viewBox="0 0 220 64" fill="none">
+              <defs>
+                <linearGradient id="cloudGradC" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f7b267" stop-opacity="0.85"/>
+                  <stop offset="60%" stop-color="#b56c78" stop-opacity="0.8"/>
+                  <stop offset="100%" stop-color="#483f72" stop-opacity="0.75"/>
+                </linearGradient>
+              </defs>
+              <path d="M14 50 C10 38, 34 30, 54 34 C68 18, 106 16, 128 30 C148 22, 184 26, 198 40 C210 42, 212 48, 204 50 Z" fill="url(#cloudGradC)"/>
+            </svg>
+          </div>
+
+          <!-- Ancla de bandera en la cumbre (integrada sin duplicar la bandera pintada) -->
           <div class="flag-pole" aria-hidden="true"><span class="flag-cloth"></span></div>
-          <div class="hero-character" aria-label="Explorador con mochila"></div>
+
+          <!-- Explorador dinámico que asciende la montaña por cada misión completada -->
+          <div class="hero-character" id="heroExplorer" aria-label="Explorador con mochila avanzando en la ruta">
+            <svg viewBox="0 0 80 120" fill="none">
+              <!-- Sombra en el suelo -->
+              <ellipse cx="40" cy="112" rx="18" ry="5" fill="#050d1e" opacity="0.65"/>
+              <!-- Piernas -->
+              <path d="M31 74 L27 109 L35 109 L39 82 L44 109 L52 109 L48 74 Z" fill="#1b3358" stroke="#0c1930" stroke-width="1.5"/>
+              <!-- Chaqueta -->
+              <path d="M24 40 C24 32, 55 32, 55 40 L57 76 L22 76 Z" fill="#1e2d4a" stroke="#3c5a8a" stroke-width="1.5"/>
+              <!-- Cabeza y cabello -->
+              <circle cx="40" cy="21" r="10.5" fill="#d9a077"/>
+              <path d="M29 21 C29 11, 51 11, 51 21 C49 16, 32 16, 29 21 Z" fill="#1a1f2e"/>
+              <!-- Mochila RPG -->
+              <rect x="25" y="36" width="30" height="36" rx="8" fill="#182944" stroke="#38e5d4" stroke-width="1.6"/>
+              <!-- Emblema luminoso cian en la mochila -->
+              <circle cx="40" cy="54" r="9.5" fill="#092738" stroke="#38e5d4" stroke-width="2"/>
+              <polyline points="35.5,54 38.8,57.5 45,50.5" stroke="#4ef7e6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="explorer-step-tag" id="explorerProgressTag">Base</span>
+          </div>
 
           <svg class="route-svg" viewBox="0 0 1000 480" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -135,24 +189,24 @@
                 </feMerge>
               </filter>
             </defs>
-            <path d="M 275 446 C 340 442, 375 412, 430 375 C 485 338, 550 326, 622 292 C 690 260, 735 232, 795 162"
+            <path id="trailShadow" d="M 190 432 C 275 438, 345 415, 425 372 C 495 335, 555 320, 625 288 C 695 256, 742 215, 792 142"
                   fill="none" stroke="#0d2240" stroke-width="11" stroke-linecap="round" opacity="0.65"/>
-            <path d="M 275 446 C 340 442, 375 412, 430 375 C 485 338, 550 326, 622 292 C 690 260, 735 232, 795 162"
+            <path id="trailPath" d="M 190 432 C 275 438, 345 415, 425 372 C 495 335, 555 320, 625 288 C 695 256, 742 215, 792 142"
                   fill="none" stroke="url(#routeGlow)" stroke-width="4.5" stroke-linecap="round" filter="url(#glow)"/>
-            <circle cx="318" cy="442" r="7" fill="#34f5b5" filter="url(#glow)"/>
-            <circle cx="435" cy="372" r="7" fill="#3be8f6" filter="url(#glow)"/>
-            <circle cx="602" cy="300" r="6.5" fill="#b967ff" filter="url(#glow)"/>
-            <circle cx="755" cy="208" r="6.5" fill="#d46bff" filter="url(#glow)"/>
+            <circle cx="290" cy="430" r="7" fill="#34f5b5" filter="url(#glow)"/>
+            <circle cx="435" cy="366" r="7" fill="#3be8f6" filter="url(#glow)"/>
+            <circle cx="605" cy="296" r="6.5" fill="#b967ff" filter="url(#glow)"/>
+            <circle cx="755" cy="195" r="6.5" fill="#d46bff" filter="url(#glow)"/>
           </svg>
 
           <button type="button" class="map-node n1" data-territory="sql">
-            <span class="node-icon">✓</span>
+            <span class="node-icon">▶</span>
             <b>01 · Bosque SQL</b>
             <small>Fundamentos (SQL + QA)</small>
           </button>
 
           <button type="button" class="map-node n2" data-territory="etl">
-            <span class="node-icon">▶</span>
+            <span class="node-icon">🔒</span>
             <b>02 · Cañón ETL</b>
             <small>ETL Testing y Calidad de Datos</small>
           </button>
@@ -183,7 +237,7 @@
           <small id="missionsDone">0 de 16 misiones</small>
           <div class="progress-meta">
             <span>⏱ <b id="hours">0.0 h</b></span>
-            <span>Meta: 64 h</span>
+            <span id="goalLabel">Meta: 64 h</span>
           </div>
         </section>
 
@@ -200,11 +254,15 @@
 
         <section class="side-card active-missions" id="misiones">
           <div class="side-title">
-            <h3>Misiones activas</h3>
-            <span class="tiny-count" id="activeCount">0</span>
+            <h3 id="missionPanelTitle">Misiones</h3>
+            <div class="mission-filter-tabs">
+              <button type="button" class="filter-pill active" data-filter="pending">Pendientes</button>
+              <button type="button" class="filter-pill" data-filter="all">Todas</button>
+              <span class="tiny-count" id="activeCount">0</span>
+            </div>
           </div>
           <div id="activeMissionList"></div>
-          <a class="text-link" href="#regionStrip">Ver todas las misiones →</a>
+          <a class="text-link" href="#regionStrip">Explorar territorios →</a>
         </section>
 
         <section class="side-card pomodoro-card" id="pomodoro">
@@ -223,7 +281,7 @@
             <button type="button" id="timerReset" class="subtle-btn">Reiniciar</button>
           </div>
           <label class="sound-toggle"><input id="soundEnabled" type="checkbox" checked> Sonido al iniciar y terminar</label>
-          <small id="timerHint">25 minutos de concentración · 5 de descanso</small>
+          <small id="timerHint">Al completar un bloque de enfoque, las horas se registran automáticamente en tu bitácora.</small>
         </section>
 
         <section class="side-card reward-side" id="logros">
@@ -248,10 +306,10 @@
           </div>
           <span class="section-emoji">📚</span>
         </div>
-        <p>Registra cursos de Platzi, Udemy, Coursera y certificaciones relevantes.</p>
+        <p>Registra tus cursos y certificaciones reales. Al marcar uno como <b>Completado</b> ganas <b>+50 XP</b> extra.</p>
         <form id="courseForm" class="course-form">
           <input id="courseName" placeholder="Nombre del curso o certificado" required>
-          <input id="courseProvider" placeholder="Plataforma">
+          <input id="courseProvider" placeholder="Plataforma (Platzi, Udemy, GCP...)">
           <select id="courseStatus">
             <option>En curso</option>
             <option>Completado</option>
@@ -265,12 +323,12 @@
       <section class="content-card" id="herramientas">
         <div class="section-title">
           <div>
-            <span class="eyebrow">TIEMPO DE PRÁCTICA</span>
-            <h2>Bitácora de expedición</h2>
+            <span class="eyebrow">POMODORO + ESTUDIO</span>
+            <h2>Bitácora de práctica</h2>
           </div>
           <span class="section-emoji">⏳</span>
         </div>
-        <p>Registra tus sesiones de estudio y práctica técnica.</p>
+        <p>Los bloques terminados en Pomodoro se guardan aquí automáticamente. También puedes añadir estudio externo.</p>
         <form id="timeForm" class="time-form">
           <input id="timeInput" type="number" min=".25" max="12" step=".25" placeholder="Horas" required>
           <input id="timeNote" placeholder="¿Qué practicaste?">
@@ -281,10 +339,18 @@
     </section>
 
     <section class="content-card project-card" id="proyecto">
-      <div>
-        <span class="eyebrow">BOSS FINAL · PROYECTO DE PORTAFOLIO</span>
+      <div class="project-main">
+        <span class="eyebrow">BOSS FINAL · ENTREGABLE DE PORTAFOLIO</span>
         <h2>El Guardián del Pipeline</h2>
-        <p>Construye un pipeline demostrable con validaciones de calidad, pruebas automatizadas, reporte de resultados y documentación técnica. Esta será la evidencia central de tu evolución a Data QA Engineer.</p>
+        <p>Completa los 5 entregables reales de tu proyecto integrador Data QA y enlaza tu repositorio de GitHub para demostrar tu perfil técnico.</p>
+
+        <div class="repo-link-row">
+          <input id="repoUrlInput" type="url" placeholder="https://github.com/JavierUrquiza/mi-pipeline-data-qa">
+          <button type="button" id="saveRepoBtn" class="action-btn">Guardar Repo</button>
+        </div>
+
+        <div class="boss-checklist" id="bossChecklist"></div>
+
         <div class="skill-tags">
           <span>SQL</span><span>Python</span><span>BigQuery</span><span>ETL</span><span>GitHub Actions</span>
         </div>
@@ -300,30 +366,70 @@
         </div>
         <button id="postBtn" class="action-btn" type="button">Generar borrador</button>
       </div>
-      <p>Prepara una publicación sobre tus avances. Nada se publica automáticamente.</p>
+      <p>Prepara una publicación sobre tus avances reales. Nada se publica automáticamente.</p>
       <textarea id="postDraft" rows="4" placeholder="Tu borrador aparecerá aquí..."></textarea>
       <button id="copyPost" class="subtle-btn" type="button">Copiar texto</button>
     </section>
 
     <footer>
       DATA QUEST
-      <span>Tu progreso se guarda en este navegador · Exporta respaldos periódicamente.</span>
+      <span id="footerSyncStatus">Progreso guardado localmente · Conecta GitHub Sync en ⚙ para respaldo en la nube.</span>
     </footer>
   </main>
 </div>
 
-<input id="importFile" type="file" accept="application/json" hidden>
-<dialog id="profileDialog" class="profile-dialog">
-  <form method="dialog" id="profileForm">
-    <h3>Perfil de explorador</h3>
-    <label>Nombre visible<input id="profileNameInput" maxlength="32" required></label>
-    <label>Iniciales o avatar<input id="profileAvatarInput" maxlength="3"></label>
+<!-- Modal de evidencia obligatoria antes de reclamar XP en una misión -->
+<dialog id="evidenceDialog" class="profile-dialog">
+  <form method="dialog" id="evidenceForm">
+    <h3>Validar misión antes de reclamar XP</h3>
+    <p id="evidenceMissionTitle" class="dialog-subtitle"></p>
+    <label>Evidencia de práctica (consulta SQL, hallazgo, resumen o enlace a GitHub)
+      <textarea id="evidenceText" rows="3" minlength="12" placeholder="Ej. Validé nulos y duplicados en tabla staging_orders usando GROUP BY HAVING COUNT(*) > 1..." required></textarea>
+    </label>
     <div class="dialog-actions">
-      <button value="cancel" class="subtle-btn">Cancelar</button>
-      <button id="saveProfile" value="default" class="action-btn">Guardar perfil</button>
+      <button value="cancel" class="subtle-btn" type="button" id="cancelEvidence">Cancelar</button>
+      <button id="confirmEvidence" value="default" class="action-btn" type="submit">Completar y reclamar XP</button>
     </div>
   </form>
 </dialog>
+
+<!-- Centro de Configuración: Perfil (4 letras) + Meta + GitHub Sync automático -->
+<dialog id="profileDialog" class="profile-dialog settings-dialog">
+  <form method="dialog" id="profileForm">
+    <h3>Configuración y GitHub Sync</h3>
+
+    <div class="settings-section">
+      <h4>1. Perfil de explorador</h4>
+      <div class="two-cols">
+        <label>Nombre visible<input id="profileNameInput" maxlength="32" required></label>
+        <label>Iniciales (hasta 4 letras)<input id="profileAvatarInput" maxlength="4" placeholder="JAVI"></label>
+      </div>
+      <label>Meta total de estudio (horas)<input id="goalHoursInput" type="number" min="10" max="500" step="1" value="64"></label>
+    </div>
+
+    <div class="settings-section">
+      <h4>2. Sincronización automática en GitHub (Gist privado)</h4>
+      <p class="help-text">Guarda tu progreso automáticamente en tu cuenta de GitHub para que nunca se borre. El token se almacena únicamente en este navegador.</p>
+      <label>GitHub Personal Access Token (permiso <code>gist</code>)
+        <input id="ghTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+      </label>
+      <label>Gist ID (déjalo vacío para crear uno nuevo automáticamente)
+        <input id="ghGistIdInput" type="text" placeholder="Se generará automáticamente al sincronizar">
+      </label>
+      <div class="sync-actions">
+        <button type="button" id="syncNowBtn" class="subtle-btn">☁ Sincronizar ahora con GitHub</button>
+        <button type="button" id="pullGithubBtn" class="subtle-btn">⬇ Restaurar desde GitHub</button>
+      </div>
+      <small id="ghSyncStatusText" class="help-text"></small>
+    </div>
+
+    <div class="dialog-actions">
+      <button value="cancel" class="subtle-btn" type="button" id="cancelSettings">Cancelar</button>
+      <button id="saveProfile" value="default" class="action-btn" type="submit">Guardar configuración</button>
+    </div>
+  </form>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
