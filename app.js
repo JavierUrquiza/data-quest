@@ -449,7 +449,6 @@ function showMissions(list) {
   box.querySelectorAll('input').forEach(cb => {
     cb.onclick = e => {
       const id = cb.dataset.mission;
-      // Si es clic humano real al marcar como completada, pedir evidencia primero
       if (e.isTrusted && cb.checked && !state.completed.includes(id)) {
         e.preventDefault();
         openEvidenceModal(id);
@@ -610,7 +609,7 @@ function renderTimer() {
 
 function logPomodoroSession(secondsCompleted) {
   const mins = Math.round(secondsCompleted / 60);
-  if (mins < 15) return; // Solo registrar bloques de enfoque reales (>= 15 min)
+  if (mins < 15) return;
   const hours = +(mins / 60).toFixed(2);
   state.hours = +(state.hours + hours).toFixed(2);
   state.timeLog.unshift({ hours, note: `Sesión Pomodoro (${mins} min)` });
@@ -668,7 +667,7 @@ document.querySelectorAll('.preset').forEach(btn => {
   };
 });
 
-// Configuración, Perfil (hasta 4 iniciales) y GitHub Sync
+// Configuración, Perfil (hasta 4 iniciales), GitHub Sync y Reinicio
 function openProfile() {
   document.getElementById('profileNameInput').value = state.profile.name;
   document.getElementById('profileAvatarInput').value = state.profile.avatar;
@@ -719,6 +718,20 @@ document.getElementById('pullGithubBtn').onclick = () => {
   localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
   pullFromGithub();
 };
+
+document.getElementById('resetAllProgressBtn')?.addEventListener('click', () => {
+  if (!confirm('¿Seguro que quieres reiniciar todo tu progreso (XP, monedas, horas, racha y misiones) a 0?')) return;
+  const currentProfile = structuredClone(state.profile);
+  const currentGoal = state.goalHours;
+  state = structuredClone(defaults);
+  state.profile = currentProfile;
+  state.goalHours = currentGoal;
+  localStorage.setItem(KEY, JSON.stringify(state));
+  if (ghConfig.token) syncToGithub(false);
+  document.getElementById('profileDialog').close();
+  render();
+  toast('Progreso reiniciado a 0 XP y 0.0 h.');
+});
 
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
