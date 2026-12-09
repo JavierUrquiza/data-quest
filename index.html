@@ -110,7 +110,7 @@
         </div>
 
         <div class="world-map" aria-label="Mapa ilustrado de los cuatro territorios">
-          <!-- 3 Nubes ilustradas con movimiento continuo (fieles a la escena original) -->
+          <!-- 3 Nubes ilustradas con movimiento continuo -->
           <div class="cloud cloud-a" aria-hidden="true">
             <svg viewBox="0 0 240 70" fill="none">
               <defs>
@@ -149,28 +149,13 @@
             </svg>
           </div>
 
-          <!-- Ancla de bandera en la cumbre (integrada sin duplicar la bandera pintada) -->
+          <!-- Brillo de cumbre (sin duplicar la bandera pintada) -->
           <div class="flag-pole" aria-hidden="true"><span class="flag-cloth"></span></div>
 
-          <!-- Explorador dinámico que asciende la montaña por cada misión completada -->
+          <!-- Explorador ilustrado original que asciende la montaña por cada misión completada -->
           <div class="hero-character" id="heroExplorer" aria-label="Explorador con mochila avanzando en la ruta">
-            <svg viewBox="0 0 80 120" fill="none">
-              <!-- Sombra en el suelo -->
-              <ellipse cx="40" cy="112" rx="18" ry="5" fill="#050d1e" opacity="0.65"/>
-              <!-- Piernas -->
-              <path d="M31 74 L27 109 L35 109 L39 82 L44 109 L52 109 L48 74 Z" fill="#1b3358" stroke="#0c1930" stroke-width="1.5"/>
-              <!-- Chaqueta -->
-              <path d="M24 40 C24 32, 55 32, 55 40 L57 76 L22 76 Z" fill="#1e2d4a" stroke="#3c5a8a" stroke-width="1.5"/>
-              <!-- Cabeza y cabello -->
-              <circle cx="40" cy="21" r="10.5" fill="#d9a077"/>
-              <path d="M29 21 C29 11, 51 11, 51 21 C49 16, 32 16, 29 21 Z" fill="#1a1f2e"/>
-              <!-- Mochila RPG -->
-              <rect x="25" y="36" width="30" height="36" rx="8" fill="#182944" stroke="#38e5d4" stroke-width="1.6"/>
-              <!-- Emblema luminoso cian en la mochila -->
-              <circle cx="40" cy="54" r="9.5" fill="#092738" stroke="#38e5d4" stroke-width="2"/>
-              <polyline points="35.5,54 38.8,57.5 45,50.5" stroke="#4ef7e6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="explorer-step-tag" id="explorerProgressTag">Base</span>
+            <img src="assets/explorer-sprite.png" alt="Explorador Data QA" class="explorer-img">
+            <span class="explorer-step-tag" id="explorerProgressTag">Campamento</span>
           </div>
 
           <svg class="route-svg" viewBox="0 0 1000 480" preserveAspectRatio="none" aria-hidden="true">
@@ -274,163 +259,4 @@
           <div class="timer-presets">
             <button type="button" data-minutes="25" class="preset active">25 min</button>
             <button type="button" data-minutes="5" class="preset">5 min</button>
-            <button type="button" data-minutes="15" class="preset">15 min</button>
-          </div>
-          <div class="timer-actions">
-            <button type="button" id="timerStart" class="action-btn">Iniciar</button>
-            <button type="button" id="timerReset" class="subtle-btn">Reiniciar</button>
-          </div>
-          <label class="sound-toggle"><input id="soundEnabled" type="checkbox" checked> Sonido al iniciar y terminar</label>
-          <small id="timerHint">Al completar un bloque de enfoque, las horas se registran automáticamente en tu bitácora.</small>
-        </section>
-
-        <section class="side-card reward-side" id="logros">
-          <h3>🏆 Próximo logro</h3>
-          <div class="reward-row">
-            <span class="reward-icon">🌱</span>
-            <div>
-              <b>Primeros pasos</b>
-              <small>Completa tu primera misión para desbloquearlo.</small>
-            </div>
-          </div>
-        </section>
-      </aside>
-    </div>
-
-    <section class="lower-grid">
-      <section class="content-card" id="entrenamiento">
-        <div class="section-title">
-          <div>
-            <span class="eyebrow">PREPARA TU EQUIPO</span>
-            <h2>Entrenamiento y certificados</h2>
-          </div>
-          <span class="section-emoji">📚</span>
-        </div>
-        <p>Registra tus cursos y certificaciones reales. Al marcar uno como <b>Completado</b> ganas <b>+50 XP</b> extra.</p>
-        <form id="courseForm" class="course-form">
-          <input id="courseName" placeholder="Nombre del curso o certificado" required>
-          <input id="courseProvider" placeholder="Plataforma (Platzi, Udemy, GCP...)">
-          <select id="courseStatus">
-            <option>En curso</option>
-            <option>Completado</option>
-            <option>Pendiente</option>
-          </select>
-          <button class="action-btn">Añadir curso +</button>
-        </form>
-        <div id="courseList" class="entry-list"></div>
-      </section>
-
-      <section class="content-card" id="herramientas">
-        <div class="section-title">
-          <div>
-            <span class="eyebrow">POMODORO + ESTUDIO</span>
-            <h2>Bitácora de práctica</h2>
-          </div>
-          <span class="section-emoji">⏳</span>
-        </div>
-        <p>Los bloques terminados en Pomodoro se guardan aquí automáticamente. También puedes añadir estudio externo.</p>
-        <form id="timeForm" class="time-form">
-          <input id="timeInput" type="number" min=".25" max="12" step=".25" placeholder="Horas" required>
-          <input id="timeNote" placeholder="¿Qué practicaste?">
-          <button class="action-btn">Registrar sesión</button>
-        </form>
-        <div id="timeLog" class="entry-list"></div>
-      </section>
-    </section>
-
-    <section class="content-card project-card" id="proyecto">
-      <div class="project-main">
-        <span class="eyebrow">BOSS FINAL · ENTREGABLE DE PORTAFOLIO</span>
-        <h2>El Guardián del Pipeline</h2>
-        <p>Completa los 5 entregables reales de tu proyecto integrador Data QA y enlaza tu repositorio de GitHub para demostrar tu perfil técnico.</p>
-
-        <div class="repo-link-row">
-          <input id="repoUrlInput" type="url" placeholder="https://github.com/JavierUrquiza/mi-pipeline-data-qa">
-          <button type="button" id="saveRepoBtn" class="action-btn">Guardar Repo</button>
-        </div>
-
-        <div class="boss-checklist" id="bossChecklist"></div>
-
-        <div class="skill-tags">
-          <span>SQL</span><span>Python</span><span>BigQuery</span><span>ETL</span><span>GitHub Actions</span>
-        </div>
-      </div>
-      <div class="boss-emblem" aria-hidden="true">♜</div>
-    </section>
-
-    <section class="content-card linkedin-card" id="linkedin">
-      <div class="section-title">
-        <div>
-          <span class="eyebrow">COMPARTE TU EVOLUCIÓN</span>
-          <h2>Crónica para LinkedIn</h2>
-        </div>
-        <button id="postBtn" class="action-btn" type="button">Generar borrador</button>
-      </div>
-      <p>Prepara una publicación sobre tus avances reales. Nada se publica automáticamente.</p>
-      <textarea id="postDraft" rows="4" placeholder="Tu borrador aparecerá aquí..."></textarea>
-      <button id="copyPost" class="subtle-btn" type="button">Copiar texto</button>
-    </section>
-
-    <footer>
-      DATA QUEST
-      <span id="footerSyncStatus">Progreso guardado localmente · Conecta GitHub Sync en ⚙ para respaldo en la nube.</span>
-    </footer>
-  </main>
-</div>
-
-<!-- Modal de evidencia obligatoria antes de reclamar XP en una misión -->
-<dialog id="evidenceDialog" class="profile-dialog">
-  <form method="dialog" id="evidenceForm">
-    <h3>Validar misión antes de reclamar XP</h3>
-    <p id="evidenceMissionTitle" class="dialog-subtitle"></p>
-    <label>Evidencia de práctica (consulta SQL, hallazgo, resumen o enlace a GitHub)
-      <textarea id="evidenceText" rows="3" minlength="12" placeholder="Ej. Validé nulos y duplicados en tabla staging_orders usando GROUP BY HAVING COUNT(*) > 1..." required></textarea>
-    </label>
-    <div class="dialog-actions">
-      <button value="cancel" class="subtle-btn" type="button" id="cancelEvidence">Cancelar</button>
-      <button id="confirmEvidence" value="default" class="action-btn" type="submit">Completar y reclamar XP</button>
-    </div>
-  </form>
-</dialog>
-
-<!-- Centro de Configuración: Perfil (4 letras) + Meta + GitHub Sync automático -->
-<dialog id="profileDialog" class="profile-dialog settings-dialog">
-  <form method="dialog" id="profileForm">
-    <h3>Configuración y GitHub Sync</h3>
-
-    <div class="settings-section">
-      <h4>1. Perfil de explorador</h4>
-      <div class="two-cols">
-        <label>Nombre visible<input id="profileNameInput" maxlength="32" required></label>
-        <label>Iniciales (hasta 4 letras)<input id="profileAvatarInput" maxlength="4" placeholder="JAVI"></label>
-      </div>
-      <label>Meta total de estudio (horas)<input id="goalHoursInput" type="number" min="10" max="500" step="1" value="64"></label>
-    </div>
-
-    <div class="settings-section">
-      <h4>2. Sincronización automática en GitHub (Gist privado)</h4>
-      <p class="help-text">Guarda tu progreso automáticamente en tu cuenta de GitHub para que nunca se borre. El token se almacena únicamente en este navegador.</p>
-      <label>GitHub Personal Access Token (permiso <code>gist</code>)
-        <input id="ghTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
-      </label>
-      <label>Gist ID (déjalo vacío para crear uno nuevo automáticamente)
-        <input id="ghGistIdInput" type="text" placeholder="Se generará automáticamente al sincronizar">
-      </label>
-      <div class="sync-actions">
-        <button type="button" id="syncNowBtn" class="subtle-btn">☁ Sincronizar ahora con GitHub</button>
-        <button type="button" id="pullGithubBtn" class="subtle-btn">⬇ Restaurar desde GitHub</button>
-      </div>
-      <small id="ghSyncStatusText" class="help-text"></small>
-    </div>
-
-    <div class="dialog-actions">
-      <button value="cancel" class="subtle-btn" type="button" id="cancelSettings">Cancelar</button>
-      <button id="saveProfile" value="default" class="action-btn" type="submit">Guardar configuración</button>
-    </div>
-  </form>
-</dialog>
-
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
-</body>
-</html>
+            <button type="button" data-minutes
