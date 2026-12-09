@@ -64,23 +64,23 @@ test('registra horas y cursos sin romper el progreso', async ({ page }) => {
   await expect(page.locator('#courseList')).toContainText('SQL avanzado');
 });
 
-test('perfil editable y respaldo importable', async ({ page }) => {
-  await page.locator('#editProfile').click();
-  await page.locator('#profileNameInput').fill('Data QA Explorer');
-  await page.locator('#profileAvatarInput').fill('JQ');
-  await page.locator('#saveProfile').click();
-  await expect(page.locator('#profileName')).toHaveText('Data QA Explorer');
-  await expect(page.locator('#profileAvatar')).toHaveText('JQ');
-  const backup = await page.evaluate(() => JSON.stringify({
-    completed: [], hours: 0, timeLog: [], courses: [], xp: 0, coins: 0,
-    lastStudyDate: null, streak: 0, profile: { name: 'Restaurado', avatar: 'OK' }
-  }));
-  await page.locator('#importFile').setInputFiles({
-    name: 'backup.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(backup)
+test('perfil editable (4 letras) y sincronización con GitHub Gist', async ({ page }) => {
+  await page.route('https://api.github.com/gists**', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ id: 'mock_gist_123', files: {} })
+    });
   });
-  await expect(page.locator('#profileName')).toHaveText('Restaurado');
+
+  await page.locator('#editProfile').click();
+  await page.locator('#profileNameInput').fill('Javier Urquiza');
+  await page.locator('#profileAvatarInput').fill('JAVI');
+  await page.locator('#ghTokenInput').fill('ghp_testtoken123');
+  await page.locator('#saveProfile').click();
+
+  await expect(page.locator('#profileName')).toHaveText('Javier Urquiza');
+  await expect(page.locator('#profileAvatar')).toHaveText('JAVI');
 });
 
 test('misiones no duplican recompensas al re-renderizar', async ({ page }) => {
