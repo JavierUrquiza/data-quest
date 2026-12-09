@@ -1,56 +1,729 @@
-'use strict';
-const KEY='dataQuestSaveV1';
-const territories=[
-{id:'sql',name:'Bosque SQL',icon:'🌲',missions:[['La brújula SELECT','Practica SELECT, WHERE, ORDER BY y LIMIT.',30],['Senderos JOIN','Resuelve ejercicios con INNER y LEFT JOIN.',45],['El oráculo de agregaciones','Usa GROUP BY, HAVING y funciones ventana.',60],['Guardianes de calidad SQL','Detecta duplicados, nulos y reglas rotas.',60]]},
-{id:'etl',name:'Cañón ETL',icon:'🏞️',missions:[['Anatomía del pipeline','Documenta fuentes, etapas y destinos.',45],['Transformaciones bajo prueba','Comprueba reglas, tipos y reconciliación.',60],['La ruta incremental','Valida cargas delta, fechas y reprocesos.',60],['Rastros del incidente','Investiga fallos y documenta evidencias.',60]]},
-{id:'warehouse',name:'Reino BigQuery',icon:'🏰',missions:[['Cartografía DWH','Distingue hechos, dimensiones y granularidad.',45],['Expedición BigQuery','Consulta tablas y explora particiones.',60],['El sello de integridad','Compara conteos, sumas y llaves entre capas.',60],['Contrato de calidad','Define reglas y criterios de aceptación.',60]]},
-{id:'automation',name:'Cumbres QA',icon:'⛰️',missions:[['Python de explorador','Lee archivos y valida estructuras con Python.',60],['Pruebas automatizadas','Crea checks reutilizables y aserciones.',60],['El puente CI/CD','Ejecuta pruebas con GitHub Actions.',60],['El Guardián del Pipeline','Demuestra un pipeline con calidad y trazabilidad.',90]]}
+const KEY = 'dataQuestSaveV1';
+const GH_CFG_KEY = 'dataQuestGithubConfigV1';
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const territories = [
+  { id: 'sql', name: 'Bosque SQL', emoji: '🌲', desc: 'Consultas analíticas, joins, CTEs y validación de reglas de negocio.', missions: [
+    { id: 'sql-0', title: 'Dominar SELECT, JOIN, GROUP BY y HAVING en consultas de auditoría', xp: 30 },
+    { id: 'sql-1', title: 'Escribir CTEs y Window Functions para detectar duplicados y huecos', xp: 40 },
+    { id: 'sql-2', title: 'Crear suite de 10 queries de reconciliación origen vs destino', xp: 50 },
+    { id: 'sql-3', title: 'Documentar casos borde de nulos, tipos y zonas horarias', xp: 35 }
+  ]},
+  { id: 'etl', name: 'Cañón ETL', emoji: '🏞️', desc: 'Conteos, integridad referencial, idempotencia y cargas incrementales.', missions: [
+    { id: 'etl-0', title: 'Diseñar matriz de pruebas ETL: conteos, sumas, esquemas y llaves', xp: 45 },
+    { id: 'etl-1', title: 'Probar carga inicial vs incremental y reprocesos sin duplicar', xp: 55 },
+    { id: 'etl-2', title: 'Validar reglas de transformación y manejo de registros rechazados', xp: 50 },
+    { id: 'etl-3', title: 'Construir reporte claro de defectos de datos con evidencia SQL', xp: 40 }
+  ]},
+  { id: 'warehouse', name: 'Reino BigQuery', emoji: '🏰', desc: 'Modelado analítico, particiones, costos de consulta y pruebas en GCP.', missions: [
+    { id: 'wh-0', title: 'Configurar proyecto sandbox en BigQuery y cargar dataset de prueba', xp: 45 },
+    { id: 'wh-1', title: 'Validar tablas particionadas, clustering y frescura de datos', xp: 55 },
+    { id: 'wh-2', title: 'Automatizar checks de calidad en Python contra BigQuery', xp: 65 },
+    { id: 'wh-3', title: 'Medir tiempo de ejecución y optimización de consultas', xp: 45 }
+  ]},
+  { id: 'automation', name: 'Cumbres QA', emoji: '⛰️', desc: 'Pytest, Great Expectations / Soda, CI en GitHub Actions y portafolio.', missions: [
+    { id: 'qa-0', title: 'Crear pruebas automatizadas de calidad de datos con Python + Pytest', xp: 60 },
+    { id: 'qa-1', title: 'Ejecutar validaciones automáticas en GitHub Actions en cada push', xp: 70 },
+    { id: 'qa-2', title: 'Publicar proyecto El Guardián del Pipeline con README técnico', xp: 80 },
+    { id: 'qa-3', title: 'Optimizar perfil de LinkedIn y compartir caso de estudio Data QA', xp: 50 }
+  ]}
 ];
-const defaults={completed:[],hours:0,timeLog:[],courses:[],xp:0,coins:0,lastStudyDate:null,streak:0,profile:{name:'Explorador Data QA',avatar:'DQ'}};
-function validState(x){return x&&Array.isArray(x.completed)&&Array.isArray(x.courses)&&Array.isArray(x.timeLog)&&Number.isFinite(x.hours)&&Number.isFinite(x.xp)&&Number.isFinite(x.coins)&&Number.isFinite(x.streak)&&(!x.profile||typeof x.profile.name==='string')}
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!validState(x))return structuredClone(defaults);if(!Object.prototype.hasOwnProperty.call(x,'lastStudyDate')){x.lastStudyDate=null;x.streak=0}const ids=new Set(allMissions().map(m=>m.id));x.completed=x.completed.filter(id=>ids.has(id));return {...structuredClone(defaults),...x,profile:{...defaults.profile,...x.profile}}}catch{return structuredClone(defaults)}}
-let state=load();
-function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
-function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400)}
-function allMissions(){return territories.flatMap(t=>t.missions.map((m,i)=>({id:t.id+'-'+i,title:m[0],desc:m[1],xp:m[2],territory:t.id,region:t.name})))}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function dayKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
-function streakLabel(){return state.streak+' '+(state.streak===1?'día':'días')}
-function markStudy(){const today=dayKey();if(state.lastStudyDate!==today){const yesterday=dayKey(new Date(Date.now()-86400000));state.streak=state.lastStudyDate===yesterday?state.streak+1:1;state.lastStudyDate=today}}
-function render(){
- const all=allMissions(),done=state.completed.length,pct=Math.round(done/all.length*100);
- document.getElementById('completion').textContent=pct+'%';document.getElementById('progressBar').style.width=pct+'%';document.getElementById('missionsDone').textContent=done+' de 16 misiones';document.getElementById('xp').textContent=state.xp+' XP';document.getElementById('coins').textContent=state.coins;document.getElementById('level').textContent=Math.floor(state.xp/250)+1;document.getElementById('hours').textContent=state.hours.toFixed(1)+' h';document.getElementById('streak').textContent=streakLabel();
- document.getElementById('profileName').textContent=state.profile.name;document.getElementById('profileAvatar').textContent=state.profile.avatar||'DQ';
- territories.forEach(t=>{const n=document.querySelector('[data-territory="'+t.id+'"]'),count=all.filter(m=>m.territory===t.id&&state.completed.includes(m.id)).length;n.classList.toggle('completed',count===4);n.querySelector('.node-icon').textContent=count===4?'✓':count>0?'◈':'•'});
- document.getElementById('regionStrip').innerHTML=territories.map(t=>{const ms=all.filter(m=>m.territory===t.id),n=ms.filter(m=>state.completed.includes(m.id)).length;return '<button class="region-chip" data-jump="'+t.id+'"><b>'+t.icon+' '+t.name+'</b><small>'+n+'/4 desafíos · '+Math.round(n/4*100)+'% explorado</small></button>'}).join('');
- document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-territory="'+b.dataset.jump+'"]').click()));
- showMissions(all.filter(m=>!state.completed.includes(m.id)).slice(0,3),all.filter(m=>!state.completed.includes(m.id)).length);
- document.querySelector('.reward-row b').textContent=done?'Explorador en marcha':'Primeros pasos';document.querySelector('.reward-row small').textContent=done?'¡Ya desbloqueaste tu primera insignia!':'Completa tu primera misión para desbloquearlo.';document.querySelector('.reward-icon').textContent=done?'🏅':'🌱';
- document.getElementById('timeLog').innerHTML=state.timeLog.slice(-4).reverse().map(x=>'<div class="entry"><span>'+esc(x.note||'Sesión de estudio')+'<small>'+new Date(x.date).toLocaleDateString('es-MX')+'</small></span><b>'+x.hours+' h</b></div>').join('')||'<small>Todavía no hay sesiones.</small>';
- document.getElementById('courseList').innerHTML=state.courses.map((c,i)=>'<div class="entry"><span>'+esc(c.name)+'<small>'+esc(c.provider||'')+' · '+esc(c.status)+'</small></span><button data-del="'+i+'" aria-label="Eliminar curso">✕</button></div>').join('')||'<small>Tu inventario está vacío.</small>';
- document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{state.courses.splice(+b.dataset.del,1);persist();render()}));
- const today=dayKey();document.querySelectorAll('#weekDays span').forEach((el,i)=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+i);el.classList.toggle('today',dayKey(d)===today&&state.lastStudyDate===today)});
+
+const bossStepsList = [
+  '1. Repositorio GitHub estructurado con arquitectura ETL + Data QA',
+  '2. Script de extracción y transformación con datos de prueba reales',
+  '3. Suite de validaciones SQL / Python (nulos, duplicados, esquemas y conteos)',
+  '4. Workflow CI en GitHub Actions ejecutando pruebas automáticamente',
+  '5. README profesional con métricas, capturas de reporte y hallazgos'
+];
+
+/* 17 coordenadas (0 = Campamento base, 1..16 = progreso subiendo la montaña hasta la cumbre) */
+const explorerWaypoints = [
+  { left: 15.0, bottom: 11.0, label: 'Campamento' },
+  { left: 21.5, bottom: 11.5, label: '01 · SQL (1/4)' },
+  { left: 25.0, bottom: 13.5, label: '01 · SQL (2/4)' },
+  { left: 28.5, bottom: 17.5, label: '01 · SQL (3/4)' },
+  { left: 32.0, bottom: 22.5, label: '01 · SQL Completo' },
+  { left: 36.0, bottom: 26.5, label: '02 · ETL (1/4)' },
+  { left: 40.0, bottom: 30.0, label: '02 · ETL (2/4)' },
+  { left: 44.5, bottom: 33.5, label: '02 · ETL (3/4)' },
+  { left: 49.0, bottom: 37.5, label: '02 · ETL Completo' },
+  { left: 53.5, bottom: 42.0, label: '03 · BigQuery (1/4)' },
+  { left: 58.0, bottom: 46.5, label: '03 · BigQuery (2/4)' },
+  { left: 62.5, bottom: 51.0, label: '03 · BigQuery (3/4)' },
+  { left: 67.0, bottom: 56.0, label: '03 · BQ Completo' },
+  { left: 71.0, bottom: 61.5, label: '04 · Cumbres (1/4)' },
+  { left: 74.5, bottom: 67.0, label: '04 · Cumbres (2/4)' },
+  { left: 77.5, bottom: 72.5, label: '04 · Cumbres (3/4)' },
+  { left: 80.2, bottom: 77.5, label: '¡Cumbre conquistada!' }
+];
+
+const validMissionIds = new Set(territories.flatMap(t => t.missions.map(m => m.id)));
+const defaults = {
+  completed: [],
+  missionNotes: {},
+  hours: 0,
+  goalHours: 64,
+  timeLog: [],
+  courses: [],
+  bossSteps: [],
+  repoUrl: '',
+  xp: 0,
+  coins: 0,
+  lastStudyDate: null,
+  streak: 0,
+  profile: { name: 'Explorador Data QA', avatar: 'DQ' }
+};
+
+function validState(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const completed = Array.isArray(raw.completed) ? [...new Set(raw.completed)].filter(id => validMissionIds.has(id)) : [];
+  const timeLog = Array.isArray(raw.timeLog) ? raw.timeLog.filter(x => x && Number(x.hours) > 0 && typeof x.note === 'string').slice(0, 60) : [];
+  const courses = Array.isArray(raw.courses) ? raw.courses.filter(x => x && typeof x.name === 'string').slice(0, 60) : [];
+  const bossSteps = Array.isArray(raw.bossSteps) ? [...new Set(raw.bossSteps)].filter(i => Number.isInteger(i) && i >= 0 && i < bossStepsList.length) : [];
+  const p = raw.profile && typeof raw.profile === 'object' ? raw.profile : {};
+  return {
+    completed,
+    missionNotes: raw.missionNotes && typeof raw.missionNotes === 'object' ? raw.missionNotes : {},
+    hours: Math.max(0, Number(raw.hours) || 0),
+    goalHours: Math.min(500, Math.max(10, Number(raw.goalHours) || 64)),
+    timeLog,
+    courses,
+    bossSteps,
+    repoUrl: typeof raw.repoUrl === 'string' ? raw.repoUrl.slice(0, 200) : '',
+    xp: Math.max(0, Number(raw.xp) || 0),
+    coins: Math.max(0, Number(raw.coins) || 0),
+    lastStudyDate: typeof raw.lastStudyDate === 'string' ? raw.lastStudyDate : null,
+    streak: typeof raw.lastStudyDate === 'string' ? Math.max(0, Number(raw.streak) || 0) : 0,
+    profile: {
+      name: typeof p.name === 'string' && p.name.trim() ? p.name.trim().slice(0, 32) : defaults.profile.name,
+      avatar: typeof p.avatar === 'string' && p.avatar.trim() ? p.avatar.trim().slice(0, 4).toUpperCase() : defaults.profile.avatar
+    }
+  };
 }
-function showMissions(ms,count){document.getElementById('activeCount').textContent=count;document.getElementById('activeMissionList').innerHTML=ms.map(m=>'<label class="active-item"><input type="checkbox" data-mission="'+m.id+'"><span>'+esc(m.title)+'<small>'+esc(m.region)+'</small></span><em>+'+m.xp+' XP</em></label>').join('')||'<p>¡Has conquistado todas las misiones!</p>';document.querySelectorAll('[data-mission]').forEach(el=>el.addEventListener('change',()=>toggleMission(el.dataset.mission,el.checked)))}
-function toggleMission(id,checked){const m=allMissions().find(x=>x.id===id);if(!m)return;if(checked&&!state.completed.includes(id)){state.completed.push(id);state.xp+=m.xp;state.coins+=Math.ceil(m.xp/15);markStudy();toast('¡Misión completada! +'+m.xp+' XP')}else if(!checked&&state.completed.includes(id)){state.completed=state.completed.filter(x=>x!==id);state.xp=Math.max(0,state.xp-m.xp);state.coins=Math.max(0,state.coins-Math.ceil(m.xp/15));toast('Misión reabierta; recompensa retirada')}persist();render()}
-document.querySelectorAll('.map-node').forEach(node=>node.addEventListener('click',()=>{const id=node.dataset.territory,region=territories.find(t=>t.id===id),missions=allMissions().filter(m=>m.territory===id);document.querySelectorAll('.map-node').forEach(n=>n.classList.toggle('selected',n===node));showMissions(missions.filter(m=>!state.completed.includes(m.id)),missions.filter(m=>!state.completed.includes(m.id)).length);document.getElementById('misiones').scrollIntoView({behavior:'smooth',block:'nearest'});toast('Territorio: '+region.name)}));
-document.getElementById('timeForm').addEventListener('submit',e=>{e.preventDefault();const h=Number(document.getElementById('timeInput').value);if(!Number.isFinite(h)||h<.25||h>12)return;state.hours+=h;state.timeLog.push({hours:h,note:document.getElementById('timeNote').value,date:new Date().toISOString()});state.xp+=Math.round(h*10);state.coins+=Math.round(h*2);markStudy();e.target.reset();persist();render();toast('Sesión registrada: +'+Math.round(h*10)+' XP')});
-document.getElementById('courseForm').addEventListener('submit',e=>{e.preventDefault();state.courses.push({name:document.getElementById('courseName').value.trim(),provider:document.getElementById('courseProvider').value.trim(),status:document.getElementById('courseStatus').value});e.target.reset();persist();render();toast('Curso añadido')});
-document.getElementById('postBtn').addEventListener('click',()=>{const last=allMissions().filter(m=>state.completed.includes(m.id)).slice(-1)[0];document.getElementById('postDraft').value='Estoy avanzando en mi ruta DATA QUEST para fortalecer mis habilidades como Data QA Engineer.\n\n'+(last?'Esta etapa trabajé en: '+last.title+'. ':'')+'He completado '+state.completed.length+' de 16 misiones y registrado '+state.hours.toFixed(1)+' horas de práctica.\n\nMi enfoque es aprender haciendo: SQL, validación de pipelines, calidad de datos y automatización.\n\n#DataQuality #DataQA #ETLTesting #BigQuery #SoftwareTesting'});
-document.getElementById('copyPost').addEventListener('click',async()=>{const v=document.getElementById('postDraft').value;if(!v)return toast('Primero genera un borrador');try{await navigator.clipboard.writeText(v);toast('Borrador copiado')}catch{document.getElementById('postDraft').select();toast('Selecciona y copia el texto')}});
-function exportBackup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='data-quest-respaldo.json';a.click();URL.revokeObjectURL(url);toast('Respaldo exportado')}
-document.getElementById('backupBtn').addEventListener('click',exportBackup);document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());document.getElementById('settingsBtn').addEventListener('click',()=>document.getElementById('profileDialog').showModal());
-document.getElementById('editProfile').addEventListener('click',()=>{document.getElementById('profileNameInput').value=state.profile.name;document.getElementById('profileAvatarInput').value=state.profile.avatar;document.getElementById('profileDialog').showModal()});
-document.getElementById('profileForm').addEventListener('submit',e=>{if(e.submitter?.id!=='saveProfile')return;e.preventDefault();state.profile={name:document.getElementById('profileNameInput').value.trim()||'Explorador Data QA',avatar:document.getElementById('profileAvatarInput').value.trim().slice(0,3)||'DQ'};persist();document.getElementById('profileDialog').close();render();toast('Perfil actualizado')});
-document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!validState(x))throw Error('Formato inválido');const ids=new Set(allMissions().map(m=>m.id));state={...structuredClone(defaults),...x,completed:x.completed.filter(id=>ids.has(id)),profile:{...defaults.profile,...x.profile}};persist();render();toast('Respaldo restaurado')}catch{toast('Archivo inválido: no se modificó tu progreso')}e.target.value=''});
-/* Pomodoro: reloj monotónico, sonidos opcionales y controles accesibles. */
-let timerSeconds=1500,timerRemaining=1500,timerInterval=null,timerRunning=false,activeMinutes=25;
-const timerDisplay=document.getElementById('timerDisplay'),timerStart=document.getElementById('timerStart'),timerMode=document.getElementById('pomodoroMode');
-function paintTimer(){timerDisplay.textContent=String(Math.floor(timerRemaining/60)).padStart(2,'0')+':'+String(timerRemaining%60).padStart(2,'0');timerStart.textContent=timerRunning?'Pausar':'Iniciar'}
-function beep(sequence=[660,880]){if(!document.getElementById('soundEnabled').checked)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)();sequence.forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=hz;osc.type='sine';gain.gain.setValueAtTime(.0001,ctx.currentTime+i*.22);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+i*.22+.02);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.22+.18);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+i*.22);osc.stop(ctx.currentTime+i*.22+.2)});setTimeout(()=>ctx.close(),1200)}catch{}}
-function stopTimer(){clearInterval(timerInterval);timerInterval=null;timerRunning=false;paintTimer()}
-function tick(){timerRemaining=Math.max(0,timerRemaining-1);paintTimer();if(timerRemaining===0){stopTimer();beep([784,988,1175]);toast('¡Tiempo terminado! Tómate un descanso.');timerMode.textContent='COMPLETADO'}}
-timerStart.addEventListener('click',()=>{if(timerRunning){stopTimer();return}if(timerRemaining===0)timerRemaining=timerSeconds;timerRunning=true;beep([520]);timerMode.textContent='EN MARCHA';paintTimer();timerInterval=setInterval(tick,1000)});
-document.getElementById('timerReset').addEventListener('click',()=>{stopTimer();beep([440]);timerRemaining=timerSeconds;timerMode.textContent=activeMinutes===25?'ENFOQUE':activeMinutes===5?'DESCANSO':'PAUSA LARGA';paintTimer()});
-document.querySelectorAll('[data-minutes]').forEach(b=>b.addEventListener('click',()=>{stopTimer();activeMinutes=Number(b.dataset.minutes);timerSeconds=activeMinutes*60;timerRemaining=timerSeconds;document.querySelectorAll('[data-minutes]').forEach(x=>x.classList.toggle('active',x===b));timerMode.textContent=activeMinutes===25?'ENFOQUE':activeMinutes===5?'DESCANSO':'PAUSA LARGA';paintTimer()}));
-paintTimer();render();
+
+function load() {
+  try {
+    return validState(JSON.parse(localStorage.getItem(KEY) || 'null')) || structuredClone(defaults);
+  } catch {
+    return structuredClone(defaults);
+  }
+}
+
+function loadGhConfig() {
+  try {
+    return JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+let state = load();
+let ghConfig = loadGhConfig();
+let selectedTerritory = 'sql';
+let missionFilter = 'pending';
+let pendingEvidenceMission = null;
+let syncTimer = null;
+let timerSeconds = 25 * 60;
+let remaining = timerSeconds;
+let interval = null;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function isTerritoryUnlocked(index) {
+  if (index === 0) return true;
+  const prev = territories[index - 1];
+  const prevDone = prev.missions.filter(m => state.completed.includes(m.id)).length;
+  return prevDone >= 2;
+}
+
+async function syncToGithub(manual = false) {
+  if (!ghConfig.token) return;
+  const badge = document.getElementById('syncBadge');
+  const footerStatus = document.getElementById('footerSyncStatus');
+  if (badge) badge.textContent = 'Sincronizando GitHub...';
+
+  const payload = {
+    description: 'DATA QUEST — Respaldo automático de progreso Data QA',
+    public: false,
+    files: {
+      'data-quest-progress.json': {
+        content: JSON.stringify(state, null, 2)
+      }
+    }
+  };
+
+  try {
+    const url = ghConfig.gistId
+      ? `https://api.github.com/gists/${encodeURIComponent(ghConfig.gistId)}`
+      : 'https://api.github.com/gists';
+    const method = ghConfig.gistId ? 'PATCH' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: {
+        'Authorization': `Bearer ${ghConfig.token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && data.id && data.id !== ghConfig.gistId) {
+      ghConfig.gistId = data.id;
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
+      const gistInput = document.getElementById('ghGistIdInput');
+      if (gistInput) gistInput.value = data.id;
+    }
+
+    const now = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    if (badge) {
+      badge.textContent = `☁ GitHub Sync · ${now}`;
+      badge.classList.add('synced');
+    }
+    if (footerStatus) footerStatus.textContent = `Sincronizado en GitHub Gist (${ghConfig.gistId.slice(0, 8)}…) a las ${now}.`;
+    if (manual) toast('Progreso guardado en GitHub.');
+  } catch (err) {
+    if (badge) badge.textContent = 'Error al sincronizar GitHub';
+    if (manual) toast(`No se pudo sincronizar con GitHub (${err.message}).`);
+  }
+}
+
+async function pullFromGithub() {
+  if (!ghConfig.token || !ghConfig.gistId) {
+    toast('Ingresa tu Token y Gist ID de GitHub primero.');
+    return;
+  }
+  try {
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(ghConfig.gistId)}`, {
+      headers: {
+        'Authorization': `Bearer ${ghConfig.token}`,
+        'Accept': 'application/vnd.github+json'
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const rawContent = data?.files?.['data-quest-progress.json']?.content;
+    const imported = validState(JSON.parse(rawContent || 'null'));
+    if (!imported) throw new Error('Formato inválido en Gist');
+    state = imported;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    render();
+    toast('Progreso restaurado desde GitHub.');
+  } catch (err) {
+    toast(`Error al restaurar desde GitHub (${err.message}).`);
+  }
+}
+
+function persist() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  if (ghConfig.token) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncToGithub(false), 1200);
+  }
+}
+
+function markStudy() {
+  const today = dayKey();
+  if (state.lastStudyDate === today) return;
+  const yesterday = dayKey(new Date(Date.now() - 86400000));
+  state.streak = state.lastStudyDate === yesterday ? state.streak + 1 : 1;
+  state.lastStudyDate = today;
+}
+
+function playTone(type) {
+  if (!document.getElementById('soundEnabled')?.checked) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  const ctx = new Ctx();
+  const notes = type === 'end' ? [523, 659, 784] : [440, 554];
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + i * 0.14);
+    osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+  });
+}
+
+function updateExplorerPosition() {
+  const hero = document.getElementById('heroExplorer');
+  const tag = document.getElementById('explorerProgressTag');
+  if (!hero) return;
+  const step = Math.min(explorerWaypoints.length - 1, state.completed.length);
+  const wp = explorerWaypoints[step];
+  hero.style.left = `${wp.left}%`;
+  hero.style.bottom = `${wp.bottom}%`;
+  if (tag) tag.textContent = wp.label;
+}
+
+function render() {
+  const total = territories.reduce((a, t) => a + t.missions.length, 0);
+  const done = state.completed.length;
+  const pct = Math.round(done / total * 100);
+
+  document.getElementById('completion').textContent = `${pct}%`;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+  document.getElementById('missionsDone').textContent = `${done} de ${total} misiones`;
+  document.getElementById('xp').textContent = `${state.xp} XP`;
+  document.getElementById('coins').textContent = state.coins;
+  document.getElementById('level').textContent = 1 + Math.floor(state.xp / 250);
+  document.getElementById('hours').textContent = `${state.hours.toFixed(1)} h`;
+  document.getElementById('goalLabel').textContent = `Meta: ${state.goalHours} h`;
+  document.getElementById('streak').textContent = `${state.streak} ${state.streak === 1 ? 'día' : 'días'}`;
+  document.getElementById('profileName').textContent = state.profile.name;
+  document.getElementById('profileAvatar').textContent = state.profile.avatar;
+
+  updateExplorerPosition();
+
+  const days = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const idx = (new Date().getDay() + 6) % 7;
+  document.getElementById('weekDays').innerHTML = days.map((d, i) =>
+    `<span class="${i === idx && state.lastStudyDate === dayKey() ? 'today' : ''}">${d}</span>`
+  ).join('');
+
+  document.getElementById('regionStrip').innerHTML = territories.map((t, tIdx) => {
+    const unlocked = isTerritoryUnlocked(tIdx);
+    const n = t.missions.filter(m => state.completed.includes(m.id)).length;
+    const p = Math.round(n / t.missions.length * 100);
+    return `<button type="button" class="region-chip ${unlocked ? '' : 'locked-chip'}" data-open="${t.id}">
+      <b>${unlocked ? t.emoji : '🔒'} ${t.name}</b>
+      <small>${unlocked ? `${n}/${t.missions.length} desafíos · ${p}%` : 'Completa 2 del previo'}</small>
+    </button>`;
+  }).join('');
+
+  document.querySelectorAll('[data-open]').forEach(btn => {
+    btn.onclick = () => selectTerritory(btn.dataset.open);
+  });
+
+  territories.forEach((t, tIdx) => {
+    const node = document.querySelector(`[data-territory="${t.id}"]`);
+    if (!node) return;
+    const unlocked = isTerritoryUnlocked(tIdx);
+    const allDone = t.missions.every(m => state.completed.includes(m.id));
+    node.classList.toggle('completed', allDone);
+    node.classList.toggle('locked', !unlocked);
+    node.classList.toggle('selected', t.id === selectedTerritory);
+    const icon = node.querySelector('.node-icon');
+    if (icon) icon.textContent = allDone ? '✓' : (unlocked ? '▶' : '🔒');
+  });
+
+  const currentTerrIdx = territories.findIndex(t => t.id === selectedTerritory);
+  const currentTerr = territories[currentTerrIdx] || territories[0];
+  const allMissions = territories.flatMap((t, tIdx) =>
+    t.missions.map(m => ({ ...m, territory: t.name, unlocked: isTerritoryUnlocked(tIdx) }))
+  );
+
+  const visibleMissions = missionFilter === 'all'
+    ? currentTerr.missions.map(m => ({ ...m, territory: currentTerr.name, unlocked: isTerritoryUnlocked(currentTerrIdx) }))
+    : allMissions.filter(m => !state.completed.includes(m.id) && m.unlocked);
+
+  document.getElementById('activeCount').textContent = allMissions.filter(m => !state.completed.includes(m.id)).length;
+  showMissions(visibleMissions);
+
+  document.querySelector('.reward-row').innerHTML = done === 0
+    ? '<span class="reward-icon">🌱</span><div><b>Primeros pasos</b><small>Completa tu primera misión para desbloquearlo.</small></div>'
+    : `<span class="reward-icon">🏅</span><div><b>Explorador en marcha</b><small>${done} ${done === 1 ? 'misión completada' : 'misiones completadas'} · Sigue subiendo.</small></div>`;
+
+  // Cursos y certificados
+  document.getElementById('courseList').innerHTML = state.courses.map((c, i) => `
+    <div class="entry">
+      <span>
+        <b>${esc(c.name)}</b>
+        <small>${esc(c.provider || 'Ruta propia')} · ${esc(c.status)}</small>
+      </span>
+      <div class="entry-actions">
+        ${c.status !== 'Completado' ? `<button type="button" data-complete-course="${i}" title="Marcar completado (+50 XP)">✅</button>` : ''}
+        <button type="button" data-del-course="${i}" aria-label="Eliminar curso">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('[data-complete-course]').forEach(b => {
+    b.onclick = () => {
+      const idxCourse = Number(b.dataset.completeCourse);
+      if (state.courses[idxCourse] && state.courses[idxCourse].status !== 'Completado') {
+        state.courses[idxCourse].status = 'Completado';
+        state.xp += 50;
+        state.coins += 4;
+        markStudy();
+        persist();
+        render();
+        toast('Curso completado (+50 XP).');
+      }
+    };
+  });
+
+  document.querySelectorAll('[data-del-course]').forEach(b => {
+    b.onclick = () => {
+      state.courses.splice(Number(b.dataset.delCourse), 1);
+      persist();
+      render();
+    };
+  });
+
+  // Bitácora de tiempo
+  document.getElementById('timeLog').innerHTML = state.timeLog.map((t, i) => `
+    <div class="entry">
+      <span><b>${t.hours} h</b> · ${esc(t.note)}</span>
+      <button type="button" data-del-time="${i}" aria-label="Eliminar registro">✕</button>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('[data-del-time]').forEach(b => {
+    b.onclick = () => {
+      const item = state.timeLog.splice(Number(b.dataset.delTime), 1)[0];
+      state.hours = Math.max(0, +(state.hours - item.hours).toFixed(2));
+      persist();
+      render();
+    };
+  });
+
+  // Proyecto Final (Boss Checklist + Repo URL)
+  const repoInput = document.getElementById('repoUrlInput');
+  if (repoInput && document.activeElement !== repoInput) repoInput.value = state.repoUrl || '';
+  const bossBox = document.getElementById('bossChecklist');
+  if (bossBox) {
+    bossBox.innerHTML = bossStepsList.map((label, idxStep) => {
+      const isChecked = state.bossSteps.includes(idxStep);
+      return `<label class="boss-step ${isChecked ? 'completed' : ''}">
+        <input type="checkbox" data-boss-step="${idxStep}" ${isChecked ? 'checked' : ''}>
+        <span>${label}</span>
+      </label>`;
+    }).join('');
+
+    bossBox.querySelectorAll('[data-boss-step]').forEach(cb => {
+      cb.onchange = () => {
+        const sIdx = Number(cb.dataset.bossStep);
+        if (cb.checked && !state.bossSteps.includes(sIdx)) {
+          state.bossSteps.push(sIdx);
+          state.xp += 40;
+          state.coins += 3;
+          markStudy();
+          toast('Hito de portafolio completado (+40 XP).');
+        } else if (!cb.checked && state.bossSteps.includes(sIdx)) {
+          state.bossSteps = state.bossSteps.filter(x => x !== sIdx);
+          state.xp = Math.max(0, state.xp - 40);
+          state.coins = Math.max(0, state.coins - 3);
+        }
+        persist();
+        render();
+      };
+    });
+  }
+}
+
+function showMissions(list) {
+  const box = document.getElementById('activeMissionList');
+  if (!list.length) {
+    box.innerHTML = '<small>No hay misiones en esta vista. Cambia a "Todas" o selecciona otro territorio.</small>';
+    return;
+  }
+  box.innerHTML = list.slice(0, 6).map(m => {
+    const done = state.completed.includes(m.id);
+    const note = state.missionNotes[m.id];
+    return `<label class="active-item ${done ? 'done-item' : ''}">
+      <input type="checkbox" data-mission="${m.id}" ${done ? 'checked' : ''}>
+      <span>
+        ${m.title}
+        <small>${m.territory}${note ? ` · Evidencia: ${esc(note.slice(0, 42))}` : ''}</small>
+      </span>
+      <em>+${m.xp} XP</em>
+    </label>`;
+  }).join('');
+
+  box.querySelectorAll('input').forEach(cb => {
+    cb.onclick = e => {
+      const id = cb.dataset.mission;
+      // Si es clic humano real al marcar como completada, pedir evidencia primero
+      if (e.isTrusted && cb.checked && !state.completed.includes(id)) {
+        e.preventDefault();
+        openEvidenceModal(id);
+      }
+    };
+    cb.onchange = () => toggleMission(cb.dataset.mission, cb.checked);
+  });
+}
+
+function openEvidenceModal(missionId) {
+  const m = territories.flatMap(t => t.missions).find(x => x.id === missionId);
+  if (!m) return;
+  pendingEvidenceMission = m;
+  document.getElementById('evidenceMissionTitle').textContent = `${m.title} (+${m.xp} XP)`;
+  document.getElementById('evidenceText').value = state.missionNotes[m.id] || '';
+  document.getElementById('evidenceDialog').showModal();
+}
+
+function toggleMission(id, checked, evidenceNote = '') {
+  const m = territories.flatMap(t => t.missions).find(x => x.id === id);
+  if (!m) return;
+  const coins = Math.max(1, Math.ceil(m.xp / 15));
+
+  if (checked && !state.completed.includes(id)) {
+    state.completed.push(id);
+    if (evidenceNote) state.missionNotes[id] = evidenceNote;
+    state.xp += m.xp;
+    state.coins += coins;
+    markStudy();
+    toast(`Misión completada: +${m.xp} XP y +${coins} monedas.`);
+  } else if (!checked && state.completed.includes(id)) {
+    state.completed = state.completed.filter(x => x !== id);
+    state.xp = Math.max(0, state.xp - m.xp);
+    state.coins = Math.max(0, state.coins - coins);
+    toast('Misión reabierta.');
+  }
+  persist();
+  render();
+}
+
+function selectTerritory(id) {
+  const idx = territories.findIndex(t => t.id === id);
+  const t = territories[idx];
+  if (!t) return;
+  if (!isTerritoryUnlocked(idx)) {
+    const prevName = territories[idx - 1].name;
+    toast(`🔒 Territorio bloqueado. Completa al menos 2 misiones en ${prevName} para avanzar.`);
+    return;
+  }
+  selectedTerritory = id;
+  missionFilter = 'all';
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
+  render();
+  toast(`${t.emoji} ${t.name}: ${t.desc}`);
+}
+
+document.querySelectorAll('[data-territory]').forEach(btn => {
+  btn.onclick = () => selectTerritory(btn.dataset.territory);
+});
+
+document.querySelectorAll('.filter-pill').forEach(btn => {
+  btn.onclick = () => {
+    missionFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p === btn));
+    render();
+  };
+});
+
+// Formulario de evidencia de misión
+document.getElementById('evidenceForm').onsubmit = e => {
+  e.preventDefault();
+  if (!pendingEvidenceMission) return;
+  const note = document.getElementById('evidenceText').value.trim();
+  if (note.length < 12) return;
+  const id = pendingEvidenceMission.id;
+  pendingEvidenceMission = null;
+  document.getElementById('evidenceDialog').close();
+  toggleMission(id, true, note);
+};
+
+document.getElementById('cancelEvidence').onclick = () => {
+  pendingEvidenceMission = null;
+  document.getElementById('evidenceDialog').close();
+  render();
+};
+
+// Cursos
+document.getElementById('courseForm').onsubmit = e => {
+  e.preventDefault();
+  const status = document.getElementById('courseStatus').value;
+  state.courses.unshift({
+    name: document.getElementById('courseName').value.trim(),
+    provider: document.getElementById('courseProvider').value.trim(),
+    status
+  });
+  if (status === 'Completado') {
+    state.xp += 50;
+    state.coins += 4;
+    markStudy();
+    toast('Curso completado añadido (+50 XP).');
+  } else {
+    toast('Curso añadido a tu equipo.');
+  }
+  e.target.reset();
+  persist();
+  render();
+};
+
+// Registro manual de horas
+document.getElementById('timeForm').onsubmit = e => {
+  e.preventDefault();
+  const hours = +document.getElementById('timeInput').value;
+  if (hours <= 0 || hours > 12) return;
+  const note = document.getElementById('timeNote').value.trim() || 'Práctica Data QA';
+  state.hours = +(state.hours + hours).toFixed(2);
+  state.timeLog.unshift({ hours, note });
+  state.xp += Math.round(hours * 15);
+  markStudy();
+  e.target.reset();
+  persist();
+  render();
+  toast(`+${hours} h registradas en tu bitácora.`);
+};
+
+// Guardar URL de repositorio del Proyecto Final
+document.getElementById('saveRepoBtn').onclick = () => {
+  const val = document.getElementById('repoUrlInput').value.trim();
+  state.repoUrl = val;
+  persist();
+  toast(val ? 'Repositorio del proyecto guardado.' : 'Enlace limpiado.');
+};
+
+// LinkedIn
+document.getElementById('postBtn').onclick = () => {
+  const total = territories.reduce((a, t) => a + t.missions.length, 0);
+  const repoLine = state.repoUrl ? `\n🔗 Proyecto práctico: ${state.repoUrl}` : '';
+  document.getElementById('postDraft').value = `Avanzando en mi ruta hacia Data QA Engineer (ETL Testing):\n\n✅ ${state.completed.length}/${total} misiones técnicas completadas\n⏱ ${state.hours.toFixed(1)} horas de práctica acumuladas en SQL, validación ETL y calidad de datos\n🔥 Racha actual: ${state.streak} ${state.streak === 1 ? 'día' : 'días'}${repoLine}\n\n#DataQA #ETLTesting #SQL #DataEngineering #QualityAssurance`;
+  toast('Borrador listo para revisar.');
+};
+
+document.getElementById('copyPost').onclick = async () => {
+  const text = document.getElementById('postDraft').value;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Texto copiado al portapapeles.');
+  } catch {
+    toast('Selecciona el texto y cópialo manualmente.');
+  }
+};
+
+// Pomodoro con auto-guardado en Bitácora al completar ciclo de enfoque
+function renderTimer() {
+  const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+  const s = String(remaining % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+function logPomodoroSession(secondsCompleted) {
+  const mins = Math.round(secondsCompleted / 60);
+  if (mins < 15) return; // Solo registrar bloques de enfoque reales (>= 15 min)
+  const hours = +(mins / 60).toFixed(2);
+  state.hours = +(state.hours + hours).toFixed(2);
+  state.timeLog.unshift({ hours, note: `Sesión Pomodoro (${mins} min)` });
+  state.xp += Math.round(hours * 20);
+  markStudy();
+  persist();
+  render();
+  toast(`⏱ Bloque Pomodoro de ${mins} min guardado en tu bitácora (+${Math.round(hours * 20)} XP).`);
+}
+
+document.getElementById('timerStart').onclick = () => {
+  if (interval) {
+    clearInterval(interval);
+    interval = null;
+    document.getElementById('timerStart').textContent = 'Iniciar';
+    return;
+  }
+  playTone('start');
+  document.getElementById('timerStart').textContent = 'Pausar';
+  interval = setInterval(() => {
+    remaining -= 1;
+    renderTimer();
+    if (remaining <= 0) {
+      clearInterval(interval);
+      interval = null;
+      document.getElementById('timerStart').textContent = 'Iniciar';
+      playTone('end');
+      logPomodoroSession(timerSeconds);
+      remaining = timerSeconds;
+      renderTimer();
+    }
+  }, 1000);
+};
+
+document.getElementById('timerReset').onclick = () => {
+  clearInterval(interval);
+  interval = null;
+  document.getElementById('timerStart').textContent = 'Iniciar';
+  remaining = timerSeconds;
+  renderTimer();
+};
+
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.onclick = () => {
+    clearInterval(interval);
+    interval = null;
+    document.getElementById('timerStart').textContent = 'Iniciar';
+    document.querySelectorAll('.preset').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mins = +btn.dataset.minutes;
+    timerSeconds = mins * 60;
+    remaining = timerSeconds;
+    document.getElementById('pomodoroMode').textContent = mins === 25 ? 'ENFOQUE' : 'DESCANSO';
+    renderTimer();
+  };
+});
+
+// Configuración, Perfil (hasta 4 iniciales) y GitHub Sync
+function openProfile() {
+  document.getElementById('profileNameInput').value = state.profile.name;
+  document.getElementById('profileAvatarInput').value = state.profile.avatar;
+  document.getElementById('goalHoursInput').value = state.goalHours;
+  document.getElementById('ghTokenInput').value = ghConfig.token || '';
+  document.getElementById('ghGistIdInput').value = ghConfig.gistId || '';
+  document.getElementById('ghSyncStatusText').textContent = ghConfig.token
+    ? `Conectado a GitHub Gist${ghConfig.gistId ? ` (${ghConfig.gistId})` : ''}.`
+    : 'Aún no has vinculado tu token de GitHub.';
+  document.getElementById('profileDialog').showModal();
+}
+
+document.getElementById('settingsBtn').onclick = openProfile;
+document.getElementById('editProfile').onclick = openProfile;
+document.getElementById('cancelSettings').onclick = () => document.getElementById('profileDialog').close();
+
+document.getElementById('saveProfile').onclick = e => {
+  e.preventDefault();
+  const name = document.getElementById('profileNameInput').value.trim().slice(0, 32);
+  const avatar = document.getElementById('profileAvatarInput').value.trim().slice(0, 4).toUpperCase();
+  const goalHours = Math.min(500, Math.max(10, Number(document.getElementById('goalHoursInput').value) || 64));
+  const token = document.getElementById('ghTokenInput').value.trim();
+  const gistId = document.getElementById('ghGistIdInput').value.trim();
+
+  if (name) state.profile.name = name;
+  state.profile.avatar = avatar || name.slice(0, 4).toUpperCase() || 'DQ';
+  state.goalHours = goalHours;
+
+  ghConfig = { token, gistId };
+  localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
+
+  document.getElementById('profileDialog').close();
+  persist();
+  render();
+  toast(token ? 'Configuración guardada y sincronizada con GitHub.' : 'Perfil actualizado.');
+};
+
+document.getElementById('syncNowBtn').onclick = () => {
+  ghConfig.token = document.getElementById('ghTokenInput').value.trim();
+  ghConfig.gistId = document.getElementById('ghGistIdInput').value.trim();
+  localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
+  syncToGithub(true);
+};
+
+document.getElementById('pullGithubBtn').onclick = () => {
+  ghConfig.token = document.getElementById('ghTokenInput').value.trim();
+  ghConfig.gistId = document.getElementById('ghGistIdInput').value.trim();
+  localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
+  pullFromGithub();
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+render();
+renderTimer();
+if (ghConfig.token && ghConfig.gistId && state.completed.length === 0 && state.hours === 0) {
+  pullFromGithub();
+}
