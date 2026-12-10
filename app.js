@@ -128,6 +128,22 @@ let timerSeconds = 25 * 60;
 let remaining = timerSeconds;
 let interval = null;
 
+// Control de audio compartido y disparo único por ciclo Pomodoro
+let sharedAudioCtx = null;
+let endAlarmPlayed = false;
+
+function unlockAudioContext() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!sharedAudioCtx) {
+    sharedAudioCtx = new Ctx();
+  }
+  if (sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
 function toast(msg) {
   const el = document.getElementById('toast');
   if (!el) return;
@@ -240,24 +256,62 @@ function markStudy() {
   state.lastStudyDate = today;
 }
 
-function playTone(type) {
-  if (!document.getElementById('soundEnabled')?.checked) return;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return;
-  const ctx = new Ctx();
-  const notes = type === 'end' ? [523, 659, 784] : [440, 554];
-  notes.forEach((freq, i) => {
+function playTone(type, durationSeconds = timerSeconds) {
+  const soundToggle = document.getElementById('soundEnabled');
+  if (soundToggle && !soundToggle.checked) return;
+
+  const ctx = unlockAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  const scheduleBeep = (freq, startOffset, duration, waveType = 'sawtooth', peakGain = 0.85) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.frequency.value = freq;
-    osc.type = 'sine';
-    gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+    osc.frequency.setValueAtTime(freq, now + startOffset);
+    osc.type = waveType;
+
+    gain.gain.setValueAtTime(0.001, now + startOffset);
+    gain.gain.linearRampToValueAtTime(peakGain, now + startOffset + 0.02);
+    gain.gain.setValueAtTime(peakGain, now + startOffset + Math.max(0.03, duration - 0.04));
+    gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+
     osc.connect(gain);
     gain.connect(ctx.destination);
-    osc.start(ctx.currentTime + i * 0.14);
-    osc.stop(ctx.currentTime + i * 0.14 + 0.36);
-  });
+    osc.start(now + startOffset);
+    osc.stop(now + startOffset + duration);
+  };
+
+  if (type === 'start') {
+    scheduleBeep(440, 0, 0.12, 'sine', 0.18);
+    scheduleBeep(554, 0.13, 0.16, 'sine', 0.18);
+    return;
+  }
+
+  // Evita múltiples disparos al finalizar un mismo ciclo
+  if (endAlarmPlayed) return;
+  endAlarmPlayed = true;
+
+  const mins = Math.round(durationSeconds / 60);
+
+  if (mins >= 25) {
+    // 1. FIN DE ENFOQUE (25 min o más): Alarma triple aguda y penetrante
+    for (let i = 0; i < 3; i++) {
+      const step = i * 0.42;
+      scheduleBeep(880, step, 0.14, 'square', 0.85);
+      scheduleBeep(1174.66, step + 0.15, 0.22, 'sawtooth', 0.9);
+    }
+  } else if (mins <= 5) {
+    // 2. FIN DE DESCANSO CORTO (5 min o menos): Doble claxon/bocina grave
+    scheduleBeep(320, 0, 0.26, 'sawtooth', 0.9);
+    scheduleBeep(320, 0.35, 0.44, 'sawtooth', 0.9);
+  } else {
+    // 3. FIN DE DESCANSO LARGO (15 min / otros presets): Fanfarria ascendente de 4 golpes
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      scheduleBeep(freq, i * 0.19, i === 3 ? 0.52 : 0.16, 'sawtooth', 0.85);
+    });
+  }
 }
 
 function updateExplorerPosition() {
@@ -600,7 +654,7 @@ document.getElementById('copyPost').onclick = async () => {
   }
 };
 
-// Pomodoro con auto-guardado en Bitácora al completar ciclo de enfoque
+// Pomodoro con alarma diferenciada por preset y registro de horas (sin alterar XP ni posición)
 function renderTimer() {
   const m = String(Math.floor(remaining / 60)).padStart(2, '0');
   const s = String(remaining % 60).padStart(2, '0');
@@ -613,19 +667,22 @@ function logPomodoroSession(secondsCompleted) {
   const hours = +(mins / 60).toFixed(2);
   state.hours = +(state.hours + hours).toFixed(2);
   state.timeLog.unshift({ hours, note: `Sesión Pomodoro (${mins} min)` });
-  state.xp += Math.round(hours * 20);
   markStudy();
   persist();
   render();
-  toast(`⏱ Bloque Pomodoro de ${mins} min guardado en tu bitácora (+${Math.round(hours * 20)} XP).`);
+  toast(`⏱ Bloque Pomodoro de ${mins} min guardado en tu bitácora.`);
 }
 
 document.getElementById('timerStart').onclick = () => {
+  unlockAudioContext();
   if (interval) {
     clearInterval(interval);
     interval = null;
     document.getElementById('timerStart').textContent = 'Iniciar';
     return;
+  }
+  if (remaining === timerSeconds) {
+    endAlarmPlayed = false;
   }
   playTone('start');
   document.getElementById('timerStart').textContent = 'Pausar';
@@ -636,9 +693,10 @@ document.getElementById('timerStart').onclick = () => {
       clearInterval(interval);
       interval = null;
       document.getElementById('timerStart').textContent = 'Iniciar';
-      playTone('end');
+      playTone('end', timerSeconds);
       logPomodoroSession(timerSeconds);
       remaining = timerSeconds;
+      endAlarmPlayed = false;
       renderTimer();
     }
   }, 1000);
@@ -647,6 +705,7 @@ document.getElementById('timerStart').onclick = () => {
 document.getElementById('timerReset').onclick = () => {
   clearInterval(interval);
   interval = null;
+  endAlarmPlayed = false;
   document.getElementById('timerStart').textContent = 'Iniciar';
   remaining = timerSeconds;
   renderTimer();
@@ -654,8 +713,10 @@ document.getElementById('timerReset').onclick = () => {
 
 document.querySelectorAll('.preset').forEach(btn => {
   btn.onclick = () => {
+    unlockAudioContext();
     clearInterval(interval);
     interval = null;
+    endAlarmPlayed = false;
     document.getElementById('timerStart').textContent = 'Iniciar';
     document.querySelectorAll('.preset').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
